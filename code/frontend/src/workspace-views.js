@@ -1,14 +1,93 @@
-export function authDialog(register) {
-  return '<header class="dialog-head"><h2 id="dialog-title">' + (register ? 'Создать аккаунт' : 'Войти в аккаунт') +
-    '</h2><button class="outline small" data-action="close" type="button" aria-label="Закрыть">×</button></header>' +
-    '<form id="auth-form" data-mode="' + (register ? '/register' : '/login') +
-    '"><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="email"></label>' +
-    '<label>Пароль<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="' +
-    (register ? 'new-password' : 'current-password') + '"></label><p class="status" role="status"></p><div class="actions">' +
-    '<button class="primary" type="submit">' + (register ? 'Создать аккаунт' : 'Войти') +
-    '</button><button class="outline" type="button" data-action="' + (register ? 'login">У меня есть аккаунт' : 'register">Создать аккаунт') +
-    '</button></div></form>';
+const icons = {
+  account: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21v-2a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v2"/>',
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  edit: '<path d="m4 15 11-11a3 3 0 0 1 4 4L8 19l-5 1Z M13 6l4 4 M14 20h7"/>',
+  search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+  logout: '<path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>',
+  tick: '<path d="m5 12 4 4 10-10"/>',
+  code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>'
+};
+
+export const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${icons[key]}</svg>`;
+
+export function avatar(user, escape) {
+  const name = user.name || user.email.split('@')[0];
+  const initials = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
+  return `<span class="avatar" aria-hidden="true">${escape(initials || 'Я')}</span>`;
 }
+
+export function profileDialog(user, { escape, select, roles, languages, grades }) {
+  return `<header class="dialog-head"><h2 id="dialog-title">Редактирование профиля</h2>
+    <button class="outline small" data-action="close" type="button" aria-label="Закрыть">×</button></header>
+    <form id="profile-form">
+      <label>Имя<input name="name" autocomplete="name" maxlength="60" placeholder="Как вас называть?" value="${escape(user.name)}"></label>
+      <div class="filters compact">
+        ${select('role', 'Направление', [['', 'Любое'], ...roles], user.role)}
+        ${select('language', 'Язык', [['', 'Любой'], ...languages], user.language)}
+        ${select('grade', 'Грейд', [['', 'Любой'], ...grades], user.grade)}
+      </div>
+      <p class="status" role="status"></p>
+      <div class="actions"><button type="submit" class="primary">Сохранить</button>
+      <button type="button" class="outline" data-action="close">Отмена</button></div>
+    </form>`;
+}
+
+export function profileView(user, goals, history, { escape, labels }) {
+  const position = [labels[user.role], user.language, labels[user.grade]].filter(Boolean).join(' · ');
+  const done = goals.reduce((sum, goal) => sum + goal.passed, 0);
+  const total = goals.reduce((sum, goal) => sum + goal.taskCount, 0);
+  const rows = goals.slice(0, 3).map(goal =>
+    `<a class="profile-row" href="#goal/${goal.id}">
+      <span><strong>${escape(goal.title)}</strong><small>${goal.passed} из ${goal.taskCount} зачтено</small>
+        ${goal.deadline ? `<small class="deadline" data-date="${escape(goal.deadline)}" data-remaining="${goal.taskCount - goal.passed}">${deadlineInfo(goal.deadline, goal.taskCount - goal.passed)}</small>` : ''}</span>${icon('arrow')}
+    </a>`).join('');
+  const latest = history[0];
+  return `<header class="section-bar page-heading"><h1>Мой профиль</h1>
+      <button type="button" class="text-button" data-action="logout">${icon('logout')} Выйти</button></header>
+    <div class="profile-layout">
+      <section class="identity surface">
+        ${avatar(user, escape)}
+        <h2>${escape(user.name || user.email.split('@')[0])}</h2><p>${escape(user.email)}</p>
+        <button type="button" class="outline" data-action="edit-profile">${icon('edit')} Редактировать</button>
+        <div class="specialty"><h3>Моя специализация</h3>
+        ${position ? `<p>${escape(position)}</p>
+          <button type="button" class="primary" data-action="profile-search">Подобрать вопросы</button>` :
+          `<p>Укажите стек и грейд для быстрой подборки вопросов.</p>
+          <button type="button" class="primary" data-action="edit-profile">Выбрать специализацию</button>`}
+        </div>
+      </section>
+      <div class="profile-details">
+        <section class="profile-summary"><div><strong>${goals.length}</strong>Цели</div>
+          <div><strong>${done} <small>из ${total}</small></strong>Зачтено</div>
+          <div><strong>${history.length}</strong>Интервью</div></section>
+        <section class="surface">
+          <div class="section-bar"><h2>Мои цели</h2><a href="#goals">Все цели →</a></div>
+          ${rows || '<p>Соберите вопросы для своего первого собеседования.</p><button class="outline" data-action="new-goal">Создать цель</button>'}
+        </section>
+        <section class="surface">
+          <div class="section-bar"><h2>Последнее собеседование</h2><a href="#progress">Прогресс →</a></div>
+          ${latest ? `<a class="profile-row" href="#interview/${latest.id}">
+            <span><strong>${escape(latest.title)}</strong><small>${date(latest.finished)} · ${latest.passed} из ${latest.total} зачтено</small></span>
+            ${icon('arrow')}</a>` : '<p>Здесь появится разбор после первого интервью.</p>'}
+        </section>
+      </div>
+    </div><p class="status" role="status"></p>`;
+}
+
+export function authDialog(register) {
+  return `<header class="dialog-head"><h2 id="dialog-title">${register ? 'Создать аккаунт' : 'Войти в аккаунт'}</h2>
+    <button class="outline small" data-action="close" type="button" aria-label="Закрыть">×</button></header>
+    <form id="auth-form" data-mode="${register ? '/register' : '/login'}">
+      <p>Сохраняйте вопросы, планируйте подготовку и отслеживайте прогресс.</p>
+      <label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
+      <label>Пароль<input type="password" name="password" required minlength="8" maxlength="128" placeholder="Минимум 8 символов"
+        autocomplete="${register ? 'new-password' : 'current-password'}"></label>
+      <p class="status" role="status"></p>
+      <button class="primary" type="submit">${register ? 'Создать аккаунт' : 'Войти'}</button>
+      <button class="text-button" type="button" data-action="${register ? 'login' : 'register'}">${register ? 'У меня есть аккаунт' : 'Создать аккаунт'}</button>
+    </form>`;
+}
+
 
 export function goalFields({ select, roles, languages, grades }) {
   return '<label>Название цели или должность<input name="title" maxlength="120" required placeholder="Например, стажировка в Т-Банке"></label>' +

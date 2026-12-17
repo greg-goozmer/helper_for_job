@@ -21,6 +21,10 @@ export function createWorkspaceStore(filename) {
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, password TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS profiles (
+      user_id TEXT PRIMARY KEY REFERENCES users(id), name TEXT NOT NULL,
+      role TEXT NOT NULL, language TEXT NOT NULL, grade TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL
     );
@@ -73,7 +77,18 @@ export function createWorkspaceStore(filename) {
     if (!row) throw invalid('Собеседование не найдено.', 404);
     return { ...row, items: JSON.parse(row.items), answers: JSON.parse(row.answers), results: row.results ? JSON.parse(row.results) : null };
   }
+  function profile(user) {
+    return get(`SELECT users.id, email, COALESCE(name, '') AS name,
+      COALESCE(role, '') AS role, COALESCE(language, '') AS language, COALESCE(grade, '') AS grade
+      FROM users LEFT JOIN profiles ON user_id = users.id WHERE users.id = ?`, user);
+  }
   return {
+    saveProfile(user, { name, role, language, grade }) {
+      run(`INSERT INTO profiles (user_id, name, role, language, grade) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, role = excluded.role,
+        language = excluded.language, grade = excluded.grade`, user, name, role, language, grade);
+      return profile(user);
+    },
     async authenticate(email, password, register) {
       let row = get('SELECT * FROM users WHERE email = ?', email);
       if (register && row) throw invalid('Аккаунт с таким адресом уже существует.', 409);
@@ -93,11 +108,13 @@ export function createWorkspaceStore(filename) {
       const time = Math.floor(Date.now() / 1000);
       run('DELETE FROM sessions WHERE expires <= ?', time);
       run('INSERT INTO sessions VALUES (?, ?, ?)', digest(token), row.id, time + expiresIn);
-      return { user: { id: row.id, email }, token, expiresIn };
+      return { user: profile(row.id), token, expiresIn };
     },
     user(token) {
-      return token ? get(`SELECT users.id, users.email FROM sessions JOIN users ON sessions.user_id = users.id
-        WHERE token = ? AND expires > ?`, digest(token), Math.floor(Date.now() / 1000)) : null;
+      if (!token) return null;
+      const session = get('SELECT user_id FROM sessions WHERE token = ? AND expires > ?',
+        digest(token), Math.floor(Date.now() / 1000));
+      return session ? profile(session.user_id) : null;
     },
     signOut(token) { if (token) run('DELETE FROM sessions WHERE token = ?', digest(token)); },
     listGoals(user) {

@@ -1,5 +1,5 @@
 import { companyLabels, languageNames, roleLanguages } from './catalog-options.js';
-import { deadlineDialog, deadlineInfo, feedbackText, historyView, goalView, interviewView, practiceDialog, saveDialog, authDialog } from './workspace-views.js';
+import { deadlineDialog, deadlineInfo, feedbackText, historyView, goalView, interviewView, practiceDialog, saveDialog, authDialog, icon, avatar, profileDialog, profileView } from './workspace-views.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#dialog');
@@ -46,16 +46,13 @@ function status(element, message = '') {
 function openDialog(markup) {
   dialogContent.innerHTML = markup;
   if (!dialog.open) dialog.showModal();
+  dialog.querySelector('#auth-form [name=email], #profile-form [name=name]')?.focus();
 }
 function updateAccount() {
-  const avatar = '<span class="avatar" aria-hidden="true">' +
-    (state.user ? escape(state.user.email.slice(0, 1).toUpperCase()) : '👤') + '</span>';
   account.innerHTML = state.user
-    ? '<div class="profile">' + avatar + '<div><strong>Ваш профиль</strong><span class="email" title="' +
-      escape(state.user.email) + '">' + escape(state.user.email) + '</span></div></div>' +
-      '<button class="text-button profile-exit" type="button" data-action="logout">Выйти</button>'
-    : '<div class="profile">' + avatar + '<strong>Личный кабинет</strong></div>' +
-      '<p>Сохраняйте цели и отслеживайте прогресс.</p><button type="button" class="primary" data-action="login">Войти</button>';
+    ? `<a href="#profile" aria-label="Мой профиль" class="profile-link">${avatar(state.user, escape)}
+      <span>${escape(state.user.name || 'Мой профиль')}</span></a>`
+    : `<button type="button" class="primary" data-action="login">${icon('account')}Войти</button>`;
 }
 
 function tags(item) {
@@ -66,13 +63,18 @@ view.tags = tags;
 
 function listing() {
   if (!state.search) {
-    return `<header class="section-bar"><h2>Быстрый старт</h2></header>
-      <div class="tracks">${[['Т-Банк', 'Backend · Python · Стажёр', 'Т', 'Стажировка Backend Python в Т-Банке'],
-        ['Ozon', 'Backend · Go · Стажёр', 'GO', 'Стажировка Backend Go в Ozon'],
-        ['Яндекс', 'Frontend · TypeScript · Junior', 'TS', 'Junior Frontend TypeScript в Яндексе'],
-        ['Сбер', 'Backend · Java · Стажёр', 'JV', 'Стажировка Backend Java в Сбере']].map(([title, subtitle, icon, query]) =>
-        `<button data-action="track" data-query="${query}"><b class="tile ${icon}">${icon}</b>
-          <span>${title}<small>${subtitle}</small></span><i aria-hidden="true">↗</i></button>`).join('')}</div>`;
+    const tracks = [
+      ['tbank', 'Т-Банк', 'Backend · Python', 'Стажёр', 'Т', 'Стажировка Backend Python в Т-Банке'],
+      ['ozon', 'Ozon', 'Backend · Go', 'Стажёр', 'OZON', 'Стажировка Backend Go в Ozon'],
+      ['yandex', 'Яндекс', 'Frontend · TypeScript', 'Junior', 'Я', 'Junior Frontend TypeScript в Яндексе'],
+      ['sber', 'Сбер', 'Backend · Java', 'Стажёр', icon('tick'), 'Стажировка Backend Java в Сбере']
+    ];
+    return `<h2>Быстрый старт</h2>
+      <div class="tracks">${tracks.map(([key, title, stack, grade, mark, query]) =>
+        `<button data-action="track" data-query="${query}" aria-label="${title} ${stack} · ${grade}">
+          <span class="track-head"><b class="tile ${key}" aria-hidden="true">${mark}</b>${title}${icon('arrow')}</span>
+          <span class="stack">${stack}</span><small>${grade}</small>
+        </button>`).join('')}</div>`;
   }
   const { cards, fallback, companyName, focus } = state.search;
   const explanation = fallback ? 'Для компании «' + escape(companyName) +
@@ -108,12 +110,19 @@ function listing() {
 }
 
 function searchView() {
-  main.innerHTML = '<header class="page-heading"><h1 id="headline">Поиск вопросов</h1></header>' +
-    '<section class="search-panel" aria-labelledby="headline"><form id="search-form" role="search"><div class="search-row">' +
-    '<input aria-label="Тема или вакансия" id="query" name="query" type="search" required maxlength="500" value="' + escape(state.query) +
-    '" placeholder="Компания, должность или технология"><button type="submit" class="primary">Найти вопросы</button></div></form>' +
-    '</section><p id="page-status" class="status" role="status"></p><section id="results" aria-label="Результаты">' +
-    listing() + '</section>';
+  main.innerHTML = `<section class="search-panel" aria-labelledby="headline">
+    <div class="art" aria-hidden="true">
+      <div class="sheet"><b></b><i>${icon('tick')}</i><i>${icon('tick')}</i><i></i></div>
+      <span class="code-badge">${icon('code')}</span><span class="done-badge">${icon('tick')}</span>
+    </div>
+    <h1 id="headline">Вопросы к вашему<br><span>собеседованию</span></h1>
+    <p>Укажите компанию, позицию или тему. Подберём вопросы с ответами для тренировки.</p>
+    <form id="search-form" role="search"><div class="search-row">
+      ${icon('search')}<input aria-label="Тема или вакансия" id="query" name="query" type="search" required maxlength="500"
+        value="${escape(state.query)}" placeholder="Например, стажёр Python в Т-Банке">
+      <button type="submit" class="primary">Найти вопросы</button>
+    </div></form>
+    </section><p id="page-status" class="status" role="status"></p><section id="results" aria-label="Результаты">${listing()}</section>`;
 }
 
 function syncLanguages(form) {
@@ -125,7 +134,7 @@ function syncLanguages(form) {
 }
 
 function authView() {
-  main.innerHTML = '<section class="empty"><h1>' + (state.route === 'progress' ? 'Прогресс' : 'Мои цели') + '</h1><p>Войдите, чтобы сохранять задания и видеть историю собеседований.</p>' +
+  main.innerHTML = '<section class="empty"><h1>' + (state.route === 'profile' ? 'Мой профиль' : state.route === 'progress' ? 'Прогресс' : 'Мои цели') + '</h1><p>Войдите, чтобы сохранять задания и видеть историю собеседований.</p>' +
     '<button class="primary" type="button" data-action="login">Войти или создать аккаунт</button></section>';
 }
 
@@ -135,13 +144,14 @@ async function renderRoute() {
   const route = name === 'history' ? 'progress' : name;
   const ticket = ++routeVersion;
   state.route = route;
+  document.body.dataset.route = route;
   state.data = null;
   for (const [tab, active] of [['#search-tab', route === 'search'], ['#goals-tab', ['goal', 'goals', 'interview'].includes(route)], ['#history-tab', route === 'progress']]) {
     const element = document.querySelector(tab);
     if (active) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
   }
-  if (route === 'search' || !['goals', 'goal', 'interview', 'progress'].includes(route)) {
+  if (route === 'search' || !['goals', 'goal', 'interview', 'progress', 'profile'].includes(route)) {
     if (route !== 'search') { location.hash = 'search'; return; }
     searchView();
     return;
@@ -149,9 +159,10 @@ async function renderRoute() {
   if (!state.user) { authView(); return; }
   main.innerHTML = '<div class="status" role="status">Загружаем…</div>';
   try {
-    if (route === 'progress') {
+    if (route === 'progress' || route === 'profile') {
       const [{ history }, { goals }] = await Promise.all([api('/history'), api('/goals')]);
-      if (ticket === routeVersion) main.innerHTML = historyView({ history, goals }, id, view);
+      if (ticket === routeVersion) main.innerHTML = route === 'profile'
+        ? profileView(state.user, goals, history, view) : historyView({ history, goals }, id, view);
       return;
     }
     const result = await api(route === 'goals' ? '/goals' : route === 'goal' ? '/goals/' + encodeURIComponent(id) : '/interviews/' + encodeURIComponent(id));
@@ -266,6 +277,14 @@ function startSearch(query, sourceGoal = '') {
 }
 
 const actions = {
+  'edit-profile'() {
+    openDialog(profileDialog(state.user, view));
+    syncLanguages(document.querySelector('#profile-form'));
+  },
+  'profile-search'() {
+    const { role, language, grade } = state.user;
+    startSearch([labels[role], language, labels[grade]].filter(Boolean).join(' '));
+  },
   track(button) { startSearch(button.dataset.query); },
   'goal-search'() {
     const { id, title, company, role, language, grade } = state.data.goal;
@@ -293,10 +312,11 @@ const actions = {
   close() { dialog.close(); },
   async logout() {
     await api('/session', 'DELETE');
-    state.user = null;
-    state.afterLogin = null;
+    searchVersion++;
+    Object.assign(state, { user: null, afterLogin: null, draft: null, query: '', search: null, sourceGoal: '', goalFilters: {} });
+    state.selected.clear();
     updateAccount();
-    await renderRoute();
+    location.hash = 'search';
   },
   'new-goal'() { return chooseGoals([]); },
   'save-selected'() { return chooseGoals(selectedItems()); },
@@ -346,6 +366,20 @@ const actions = {
     location.hash = 'goal/' + state.data.goal_id;
   }
 };
+
+document.querySelector('.brand').addEventListener('click', event => {
+  if (state.route !== 'search' || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const field = document.querySelector('#query');
+  field.value = '';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  window.scrollTo(0, 0);
+});
+
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  main.focus();
+});
 
 document.addEventListener('click', async event => {
   const button = event.target.closest('button[data-action]');
@@ -404,6 +438,12 @@ document.addEventListener('input', event => {
 });
 
 const forms = {
+  async 'profile-form'(form, data) {
+    state.user = (await api('/profile', 'PUT', data)).user;
+    updateAccount();
+    dialog.close();
+    await renderRoute();
+  },
   'search-form': doSearch,
   async 'auth-form'(form, data) {
     state.user = (await api(form.dataset.mode, 'POST', data)).user;
@@ -421,7 +461,7 @@ const forms = {
     const items = JSON.parse(form.dataset.items);
     const result = await api('/save', 'POST', { goals: data.getAll('target'), newGoal, items });
     dialog.close();
-    if (state.route === 'goals') {
+    if (state.route === 'goals' || state.route === 'profile') {
       location.hash = 'goal/' + result.ids.at(-1);
     } else {
       state.selected.clear();

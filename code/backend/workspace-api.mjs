@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { gradeAnswer, grades, publicCard, question, searchCatalog } from './catalog.mjs';
-import { languageNames } from '../frontend/src/catalog-options.js';
+import { languageNames, roleLanguages } from '../frontend/src/catalog-options.js';
 import { createWorkspaceStore, invalid } from './workspace-store.mjs';
 
 const sessionName = 'interview_session';
@@ -115,6 +115,14 @@ export function createWorkspaceApi({
         } finally { authOperations--; }
       }
       if (!user) throw invalid('Войдите, чтобы продолжить.', 401);
+      if (pathname === '/api/workspace/profile' && method === 'PUT') {
+        const { name, role, language, grade } = await body(req);
+        if (typeof name !== 'string' || name.trim().length > 60 || !['', ...Object.keys(roleLanguages)].includes(role)
+          || !['', ...grades].includes(grade) || !['', ...(roleLanguages[role] ?? languageNames)].includes(language)) {
+          throw invalid('Проверьте имя и параметры подготовки.');
+        }
+        return json(res, 200, { user: store.saveProfile(user.id, { name: name.trim(), role, language, grade }) });
+      }
       if (pathname === '/api/workspace/goals' && method === 'GET') {
         return json(res, 200, { goals: store.listGoals(user.id) });
       }

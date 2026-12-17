@@ -39,7 +39,13 @@ test('аккаунт, сохранение в несколько целей, т�
     });
   }
   const alice = { email: 'alice@example.test', password: 'study-session-2026' };
+  const profile = { name: 'Алиса', role: 'backend', language: 'Go', grade: 'junior' };
+  await send('/profile', 'PUT', profile, 401);
   await send('/register', 'POST', alice);
+  await send('/profile', 'PUT', { ...profile, role: 'frontend' }, 400);
+  const updated = (await send('/profile', 'PUT', profile)).user;
+  assert.equal(updated.name, profile.name);
+  assert.equal((await send('/session')).user.language, 'Go');
   const first = (await send('/save', 'POST', { newGoal: { title: 'Яндекс', role: 'backend', deadline: '2027-01-15', language: 'Go' } })).ids[0];
   const selection = { goals: [first], newGoal: { title: 'Общая подготовка' }, items: [
     { id: 'P01', grade: 'intern' }, { id: 'P02', grade: 'middle' }
@@ -90,7 +96,8 @@ test('аккаунт, сохранение в несколько целей, т�
   await send('/interviews/' + interview, 'GET', undefined, 404);
   assert.deepEqual((await send('/history')).history, []);
   await send('/interviews/' + emptyAttempt, 'DELETE', undefined, 404);
-  await send('/login', 'POST', alice);
+  assert.equal((await send('/session')).user.name, '');
+  assert.deepEqual((await send('/login', 'POST', alice)).user, updated);
   await send('/interviews/' + emptyAttempt, 'DELETE');
   await send('/interviews/' + emptyAttempt, 'GET', undefined, 404);
   assert.equal((await send('/goals/' + first)).history[0].passed, 1);
