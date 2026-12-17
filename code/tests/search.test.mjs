@@ -36,6 +36,11 @@ test('отсутствие названной компании даёт отка
   assert.deepEqual(result.questions, []);
 });
 
+test('запрос о стажировке распознаёт неизвестную компанию без кавычек, а техническая тема остаётся общим поиском', () => {
+  assert.deepEqual(retrieve('Бэкенд-стажировка в Яндиго'), { scope: 'missing', company: 'Яндиго', hits: [] });
+  assert.equal(retrieve('Собеседование: вопросы про JOIN в PostgreSQL').scope, 'general');
+});
+
 test('запрос за рамками выбранной роли или закрытых материалов отклоняется', async () => {
   for (const query of ['Вопросы на Senior Backend в Яндексе', 'Какие внутренние вопросы в Т-Банке?']) {
     const result = await searchQuestions(query, { generate: () => assert.fail('Запрос вне границ корпуса') });

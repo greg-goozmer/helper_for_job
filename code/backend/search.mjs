@@ -21,11 +21,21 @@ function unsupportedRequest(query) {
   return outsideTrack.test(query) || privateQuestions.test(query);
 }
 
-export function retrieve(query) {
-  const named = query.match(/(?:компания\s*:\s*|(?:компани[яию]|(?<!\p{L})в)\s+)[«"“]([^»"”]{1,60})[»"”]/iu)
+function namedCompany(query) {
+  const explicit = query.match(/(?:компания\s*:\s*|(?:компани[яию]|(?<!\p{L})в)\s+)[«"“]([^»"”]{1,60})[»"”]/iu)
     ?? query.match(/(?:компания\s*:\s*|компании\s+)([^,;.?!\n]{1,60}?)(?=\s+(?:на|по|для)\s|[,;.?!\n]|$)/iu);
-  const company = companies.find(item => item.aliases.test(named?.[1] ?? query));
-  if (named && !company) return { scope: 'missing', company: named[1].trim(), hits: [] };
+  if (explicit) return explicit[1].trim();
+
+  const careerRequest = /(?<!\p{L})(?:стажировк|стаж[её]р|собеседовани|интервью|пригласил|позвал)\p{L}*/iu;
+  const name = query.match(/(?<!\p{L})[вВ]\s+(\p{Lu}[\p{L}\p{N}-]*(?:\s+\p{Lu}[\p{L}\p{N}-]*){0,2})(?=\s*(?:$|[,!?;.]|\s+(?:на|по|для)\s))/u)?.[1];
+  const technicalContext = /^(?:python|sql|postgresql|http|https|java|golang|go|javascript|kotlin|linux|api|ide)$/i;
+  return name && careerRequest.test(query) && !technicalContext.test(name) ? name : null;
+}
+
+export function retrieve(query) {
+  const name = namedCompany(query);
+  const company = companies.find(item => item.aliases.test(name ?? query));
+  if (name && !company) return { scope: 'missing', company: name, hits: [] };
   if (company) {
     // The company name is indexed here so a company-only request still ranks its guides.
     const hits = companyIndexes.get(company.key).search(`${query} ${company.label}`, TOP_K);
