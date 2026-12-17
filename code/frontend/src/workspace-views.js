@@ -12,7 +12,8 @@ export function authDialog(register) {
 
 export function goalFields({ select, roles, languages, grades }) {
   return '<label>Название цели или должность<input name="title" maxlength="120" required placeholder="Например, стажировка в Т-Банке"></label>' +
-    '<label>Компания<input name="company" maxlength="80" placeholder="Например, Т-Банк"></label>' +
+    '<div class="goal-field-row"><label>Компания<input name="company" maxlength="80" placeholder="Например, Т-Банк"></label>' +
+    '<label>Дата собеседования <small>(по желанию)</small><input type="date" name="deadline"></label></div>' +
     '<div class="filters compact">' + select('role', 'Направление', [['', 'Любое'], ...roles]) +
     select('language', 'Язык', [['', 'Любой'], ...languages]) + select('grade', 'Грейд цели', [['', 'Любой'], ...grades]) + '</div>';
 }
@@ -21,17 +22,37 @@ export function saveDialog(items, goals, view) {
   const { escape } = view;
   const choosing = items.length > 0;
   const create = !choosing || !goals.length;
-  return '<header class="dialog-head"><h2 id="dialog-title">' + (choosing ? 'Взять в работу' : 'Новая цель') +
-    '</h2><button class="outline small" type="button" data-action="close" aria-label="Закрыть">×</button></header>' +
+  return '<header class="dialog-head"><h2 id="dialog-title">' + (choosing ? 'Добавить в цели' : 'Новая цель') +
+    '</h2><button class="outline small" data-action="close" type="button" aria-label="Закрыть">×</button></header>' +
     '<form id="save-form" data-items="' + escape(JSON.stringify(items)) + '">' +
-    (choosing && goals.length ? '<fieldset><legend>В какие цели добавить?</legend><div class="check-list">' +
+    (choosing && goals.length ? '<fieldset><legend>Мои цели</legend><div class="check-list goal-picker">' +
       goals.map(goal => '<label class="check"><input type="checkbox" name="target" value="' + goal.id +
-        '"> ' + escape(goal.title) + '</label>').join('') + '</div></fieldset>' : '') +
-    '<label class="check"' + (!choosing ? ' hidden' : '') + '><input type="checkbox" id="add-new-goal"' +
-    (create ? ' checked' : '') + '> Создать новую цель</label><fieldset id="goal-fields"' +
-    (create ? '' : ' hidden disabled') + '>' + goalFields(view) + '</fieldset>' +
-    '<p class="status" role="status"></p><button class="primary" type="submit">' +
+        '"> <span>' + escape(goal.title) + '</span></label>').join('') + '</div></fieldset>' : '') +
+    (choosing && goals.length ? '<button class="outline" type="button" data-action="toggle-goal" aria-expanded="false" aria-controls="goal-fields">＋ Новая цель</button>' : '') +
+    '<fieldset id="goal-fields"' + (create ? '' : ' hidden disabled') + '>' + goalFields(view) + '</fieldset>' +
+    '<p class="status" role="status"></p><button class="primary save-goals" type="submit">' +
     (choosing ? 'Сохранить вопросы · ' + items.length : 'Создать цель') + '</button></form>';
+}
+
+const plural = new Intl.PluralRules('ru');
+
+export function deadlineInfo(deadline, remaining, now = new Date()) {
+  if (!deadline) return '';
+  const millisPerDay = 86400000;
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((Date.parse(deadline) - today) / millisPerDay);
+  if (days < 0) return 'Дата цели прошла';
+  const countdown = days === 0 ? 'Собеседование сегодня' : 'До даты цели — ' + days + ' дн.';
+  const pace = Math.ceil(remaining / (days + 1));
+  const noun = { one: 'задание', few: 'задания', many: 'заданий', other: 'задания' }[plural.select(pace)];
+  return remaining ? countdown + ' · ' + pace + ' ' + noun + ' в день' : countdown;
+}
+
+export function deadlineDialog(goal, { escape }) {
+  return '<header class="dialog-head"><h2 id="dialog-title">Дата цели</h2>' +
+    '<button class="outline small" data-action="close" aria-label="Закрыть">×</button></header>' +
+    '<form id="deadline-form"><label>Дата собеседования<input type="date" name="deadline" value="' + escape(goal.deadline) + '"></label>' +
+    '<p class="status" role="status"></p><button class="primary save-goals" type="submit">Сохранить дату</button></form>';
 }
 
 export function goalView({ goal, tasks, history }, filter, view) {
@@ -50,11 +71,13 @@ export function goalView({ goal, tasks, history }, filter, view) {
   return `<a class="back" href="#goals">← Все цели</a>
     <header class="section-bar page-heading"><div><h1>${escape(goal.title)}</h1>
     <p>${[goal.company, labels[goal.role], goal.language, labels[goal.grade]].filter(Boolean).map(escape).join(' · ')}</p></div>
-    <a class="outline" href="#history/${goal.id}">История собеседований →</a></header>
+    <a class="outline" href="#progress/${goal.id}">Прогресс →</a></header>
     <section class="progress-panel">
       <div class="ring" style="--pct:${percent}%"><b>${percent}%</b></div>
       <div><h2>${completed} из ${tasks.length} зачтено</h2>
-      <p>${active ? 'Есть незавершённое интервью' : !tasks.length ? 'Сначала добавьте вопросы' : completed === tasks.length ? 'Все вопросы пройдены. Можно повторить интервью.' : 'Осталось проработать · ' + (tasks.length - completed)}</p></div>
+      <p>${active ? 'Есть незавершённое интервью' : !tasks.length ? 'Сначала добавьте вопросы' : completed === tasks.length ? 'Все вопросы пройдены. Можно повторить интервью.' : 'Осталось проработать · ' + (tasks.length - completed)}</p>
+      <p class="deadline" data-date="${escape(goal.deadline)}" data-remaining="${tasks.length - completed}">${deadlineInfo(goal.deadline, tasks.length - completed)}</p>
+      <button class="text-button deadline-button" type="button" data-action="edit-deadline">${goal.deadline ? 'Изменить дату' : 'Указать дату'}</button></div>
       ${active ? '<a class="primary" href="#interview/' + active.id + '">Продолжить собеседование</a>' : tasks.length ? '<button type="button" class="primary" data-action="start-interview">Пройти собеседование</button>' : ''}
     </section>
     <p class="status" role="status"></p><section class="workspace-section">
@@ -82,14 +105,17 @@ export function historyView({ history, goals }, id, { escape, select }) {
   const items = id ? history.filter(row => row.goal_id === id) : history;
   const options = [['', 'Все цели'], ...goals.map(row => [row.id, row.title])];
   return (goal ? '<a class="back" href="#goal/' + goal.id + '">← ' + escape(goal.title) + '</a>' : '') +
-    '<header class="section-bar page-heading"><div><h1>История собеседований</h1>' +
-    '<p>Откройте попытку, чтобы сравнить свои ответы с эталонами.</p></div>' +
+    '<header class="section-bar page-heading"><div><h1>Прогресс</h1>' +
+    '<p>Пройденные собеседования и разбор ответов.</p></div>' +
     '<div class="filters">' + select('historyGoal', 'Цель', options, id) + '</div></header>' +
+    '<p class="status" role="status"></p><div class="progress-totals"><div><strong>' + items.length + '</strong>Попыток</div><div><strong>' +
+    items.reduce((total, row) => total + row.passed, 0) + '</strong>Зачтённых ответов</div></div>' +
     (items.length ? '<ul class="history-list">' + items.map(row =>
-      '<li><a href="#interview/' + row.id + '"><div><h3>' + escape(row.title) +
+      '<li class="attempt-row"><a href="#interview/' + row.id + '"><div><h3>' + escape(row.title) +
       '</h3><p>' + [date(row.finished), row.company, row.language].filter(Boolean).map(escape).join(' · ') +
       '</p></div><div class="score"><strong>' + row.passed + ' из ' + row.total + ' зачтено</strong>' +
-      '<progress max="' + row.total + '" value="' + row.passed + '"></progress></div><span aria-hidden="true">→</span></a></li>'
+      '<progress max="' + row.total + '" value="' + row.passed + '"></progress></div><span aria-hidden="true">→</span></a><button type="button" class="outline small" data-action="delete-attempt" data-id="' + row.id +
+      '" aria-label="Удалить попытку от ' + escape(date(row.finished)) + '">Удалить</button></li>'
     ).join('') + '</ul>' : '<div class="empty"><h2>Завершённых интервью пока нет</h2>' +
     '<p>После собеседования здесь появятся результат и разбор каждого ответа.</p>' +
     '<a class="primary" href="' + (goal ? '#goal/' + goal.id : '#goals') + '">Перейти к ' + (goal ? 'цели' : 'целям') + '</a></div>');
@@ -114,7 +140,7 @@ export function interviewView(attempt, answers, index, { escape, tags }) {
   const back = '<a class="back" href="#goal/' + attempt.goal_id + '">← К цели</a>';
   if (attempt.finished) {
     const score = attempt.results.filter(result => result.passed).length;
-    return back + '<a class="back history-back" href="#history/' + attempt.goal_id + '">История собеседований →</a><header class="page-heading"><h1>Результат собеседования</h1><p>' + date(attempt.finished) + '</p></header>' +
+    return back + '<a class="back history-back" href="#progress/' + attempt.goal_id + '">Прогресс →</a><header class="page-heading"><h1>Результат собеседования</h1><p>' + date(attempt.finished) + '</p></header>' +
       '<div class="progress-panel"><strong>' + score + ' из ' + attempt.items.length + ' зачтено</strong></div>' +
       '<div class="question-grid">' + attempt.items.map(item => {
         const result = attempt.results.find(entry => entry.id === item.id);

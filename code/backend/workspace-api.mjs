@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { gradeAnswer, grades, publicCard, question, searchCatalog } from './catalog.mjs';
+import { languageNames } from '../frontend/src/catalog-options.js';
 import { createWorkspaceStore, invalid } from './workspace-store.mjs';
 
 const sessionName = 'interview_session';
@@ -27,12 +28,22 @@ async function body(req) {
   } catch { throw invalid('Не удалось прочитать запрос.'); }
 }
 
+function goalDeadline(value) {
+  if (value === undefined || value === null || value === '') return '';
+  const iso = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+  const time = Date.parse(iso);
+  if (!iso || !Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== iso) {
+    throw invalid('Укажите корректную дату цели.');
+  }
+  return iso;
+}
+
 function details(data) {
   const title = val(data?.title, 120);
   if (!title) throw invalid('Введите название цели.');
   return {
     title, company: val(data.company, 80), role: oneOf(data.role, ['backend', 'frontend']),
-    grade: oneOf(data.grade, grades), language: oneOf(data.language, ['Python', 'JavaScript', 'TypeScript'])
+    grade: oneOf(data.grade, grades), language: oneOf(data.language, languageNames), deadline: goalDeadline(data.deadline)
   };
 }
 
@@ -123,6 +134,11 @@ export function createWorkspaceApi({
       const goalPath = pathname.match(/^\/api\/workspace\/goals\/([\w-]+)(?:\/(practice|interviews|tasks)(?:\/([\w-]+))?)?$/);
       if (goalPath) {
         const [, id, view, questionId] = goalPath;
+        if (!view && method === 'PATCH') {
+          const data = await body(req);
+          store.updateDeadline(user.id, id, goalDeadline(data.deadline));
+          return json(res, 200, { ok: true });
+        }
         if (!view && method === 'GET') {
           const goal = store.goal(user.id, id);
           const tasks = store.taskList(user.id, id).flatMap(task => {
@@ -161,6 +177,10 @@ export function createWorkspaceApi({
       if (attemptPath) {
         const [, id, finish] = attemptPath;
         const attempt = store.interview(user.id, id);
+        if (!finish && method === 'DELETE') {
+          store.removeInterview(user.id, id);
+          return json(res, 200, { ok: true });
+        }
         if (!finish && method === 'GET') return json(res, 200, displayAttempt(attempt));
         if ((!finish && method === 'PUT') || (finish && method === 'POST')) {
           const input = await body(req);
@@ -169,7 +189,6 @@ export function createWorkspaceApi({
           const answers = Object.fromEntries(attempt.items.map(card => [card.id, val(input.answers?.[card.id], 4000)]));
           store.saveAnswers(user.id, id, answers);
           if (!finish) return json(res, 200, { ok: true });
-          if (!Object.values(answers).some(Boolean)) throw invalid('Ответьте хотя бы на один вопрос.');
           checking.add(id);
           try {
             const results = [];

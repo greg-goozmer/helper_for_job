@@ -2,15 +2,18 @@ import { strict as assert } from 'node:assert';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { gradeAnswer, searchCatalog } from '../backend/catalog.mjs';
+import { roleLanguages } from '../frontend/src/catalog-options.js';
+import { deadlineInfo } from '../frontend/src/workspace-views.js';
+import { exercises } from '../data/exercise-bank.mjs';
 import { createWorkspaceApi } from '../backend/workspace-api.mjs';
 
 test('поиск строго фильтрует язык и роль, при неизвестной компании явно возвращает общие карточки', async () => {
   const result = await searchCatalog({ query: 'Backend Python', language: 'Python' }, async () => ({
-    grades: { P01: 'middle' }, focus: 'Повторите структуры данных.'
+    grades: { P05: 'middle' }, focus: 'Повторите структуры данных.'
   }));
   assert.ok(result.cards.length);
   assert.ok(result.cards.every(card => card.language === 'Python' && card.role === 'backend' && card.answer));
-  assert.equal(result.cards.find(card => card.id === 'P01').grade, 'middle');
+  assert.equal(result.cards.find(card => card.id === 'P05').grade, 'middle');
   const alternative = await searchCatalog({ query: 'В компании «Северный Кварц»', role: 'frontend' }, async () => null);
   assert.equal(alternative.fallback, true);
   assert.ok(alternative.cards.every(card => card.role === 'frontend'));
@@ -37,7 +40,7 @@ test('аккаунт, сохранение в несколько целей, т�
   }
   const alice = { email: 'alice@example.test', password: 'study-session-2026' };
   await send('/register', 'POST', alice);
-  const first = (await send('/save', 'POST', { newGoal: { title: 'Яндекс', role: 'backend' } })).ids[0];
+  const first = (await send('/save', 'POST', { newGoal: { title: 'Яндекс', role: 'backend', deadline: '2027-01-15', language: 'Go' } })).ids[0];
   const selection = { goals: [first], newGoal: { title: 'Общая подготовка' }, items: [
     { id: 'P01', grade: 'intern' }, { id: 'P02', grade: 'middle' }
   ] };
@@ -46,6 +49,11 @@ test('аккаунт, сохранение в несколько целей, т�
   await send('/save', 'POST', { ...selection, newGoal: null });
   const before = await send('/goals/' + first);
   assert.equal(before.tasks.length, 2);
+  assert.equal(before.goal.deadline, '2027-01-15');
+  assert.equal(before.goal.language, 'Go');
+  await send('/goals/' + first, 'PATCH', {deadline:'2027-02-31'}, 400);
+  await send('/goals/' + first, 'PATCH', {deadline:'2027-02-05'});
+  assert.equal((await send('/goals/' + first)).goal.deadline, '2027-02-05');
   assert.equal(before.tasks.find(task => task.id === 'P02').grade, 'middle');
   const second = saved.ids[1];
   assert.equal((await send('/goals/' + second)).tasks.length, 2);
@@ -68,6 +76,12 @@ test('аккаунт, сохранение в несколько целей, т�
   assert.equal(history[0].goal_id, first);
   assert.equal(history[0].passed, 1);
   assert.equal(history[0].total, 2);
+  const emptyAttempt = (await send('/goals/' + first + '/interviews', 'POST', {})).id;
+  await send('/interviews/' + emptyAttempt, 'DELETE', undefined, 409);
+  const zero = await send('/interviews/' + emptyAttempt + '/finish', 'POST', { answers: {} });
+  assert.equal(zero.results.length, 2);
+  assert.ok(zero.results.every(item => !item.passed && item.feedback === 'Ответ пропущен.'));
+  assert.equal((await send('/history')).history.length, 2);
   await send('/session', 'DELETE');
   await send('/history', 'GET', undefined, 401);
   await send('/goals/' + first, 'GET', undefined, 401);
@@ -75,33 +89,61 @@ test('аккаунт, сохранение в несколько целей, т�
   await send('/goals/' + first, 'GET', undefined, 404);
   await send('/interviews/' + interview, 'GET', undefined, 404);
   assert.deepEqual((await send('/history')).history, []);
+  await send('/interviews/' + emptyAttempt, 'DELETE', undefined, 404);
   await send('/login', 'POST', alice);
+  await send('/interviews/' + emptyAttempt, 'DELETE');
+  await send('/interviews/' + emptyAttempt, 'GET', undefined, 404);
   assert.equal((await send('/goals/' + first)).history[0].passed, 1);
+  assert.equal((await send('/goals/' + first)).tasks.find(task => task.id === 'P01').passed, true);
 });
 
-test('уникальные вопросы и эталоны для 20 позиций с любым фильтром компании', async () => {
+test('банк практики и все поддерживаемые роли, языки и грейды доступны для поиска', async () => {
   const mock = async () => null;
-  const { cards } = await searchCatalog({query:''}, mock);
-  assert.equal(new Set(cards.map(row => row.question)).size, cards.length);
-  assert.equal(new Set(cards.map(row => row.id)).size, cards.length);
-  for (const role of ['backend', 'frontend']) {
-    for (const language of ['Python', 'JavaScript', 'TypeScript']) {
-      if (language === 'Python' && role === 'frontend') continue;
+  assert.ok(exercises.length >= 1700);
+  assert.equal(new Set(exercises.map(row => row.question)).size, exercises.length);
+  assert.equal(new Set(exercises.map(row => row.id)).size, exercises.length);
+  for (const [role, languages] of Object.entries(roleLanguages)) {
+    for (const language of languages) {
       for (const grade of ['intern', 'junior', 'middle', 'senior']) {
-        for (const company of ['', 'yandex', 'tbank', 'ozon', 'vk', 'sber', 'avito', 'wb', 'alfa', 'mts']) {
-          const result = await searchCatalog({query:'',role, language, grade, company}, mock);
-          assert.ok(new Set(result.cards.map(row => row.question)).size >= 20, [role,language,grade,company].join('/'));
-          assert.ok(result.cards.every(row => row.language === language && row.role === role && row.grade === grade
-            && row.answer.trim().length > 20 && (!company || !row.company || row.company === company)));
-        }
+        const { cards, total } = await searchCatalog({ query: '', role, language, grade }, mock);
+        assert.ok(total >= 2000);
+        const context = [role, language, grade].join('/');
+        assert.ok(new Set(cards.map(row => row.question)).size >= 20, context);
+        assert.ok(cards.every(row => row.language === language && row.role === role
+          && row.grade === grade && row.answer.trim().length > 20), context);
       }
     }
   }
-  const exact = await searchCatalog({query:'Junior Backend Python в Яндексе'},mock);
-  assert.equal(exact.companyCount, 1);
-  assert.ok(exact.cards.length >= 40);
-  assert.equal(exact.cards.filter(row => row.id.startsWith('SBP-')).length, 20);
-  assert.ok((await searchCatalog({query:'стажёр в Т-Банке'}, mock)).cards.length >= 20);
+});
+
+test('компании из строки запроса имеют приоритет, неизвестные не получают чужих карточек', async () => {
+  for (const query of ['Бэкенд стажировка в янико', 'Яникс стажер разраб бэка', 'Стажировка Backend в Индиге',
+    'Стажёр бэк в компании «Индига Яндекс»']) {
+    const result = await searchCatalog({ query, company: 'yandex', preview: true });
+    assert.equal(result.fallback, true, query);
+    assert.ok(result.target.unknownCompany, query);
+    assert.equal(result.companyCount, 0, query);
+    assert.ok(result.cards.length && result.cards.every(card => card.company === null && card.role === 'backend'), query);
+  }
+  for (const term of ['разраб бека', 'разраб бэка', 'бэк', 'бэкэнд', 'разработчик бэка']) {
+    const { cards } = await searchCatalog({ query: term, preview: true });
+    assert.ok(cards.length && cards.every(card => card.role === 'backend'), term);
+  }
+  for (const [query, company] of [['Стажёр TBank Python', 'tbank'], ['Стажировка Backend Go в Ozon', 'ozon'],
+    ['Бэкенд-стажёр Go в Авито', 'avito'], ['Стажировка Backend Java в Сбере', 'sber'], ['Стажёр ВБ', 'wb'],
+    ['Стажировка Backend в Альфа-Банке', 'alfa'], ['Стажировка Backend в ВТБ', 'vtb'], ['Стажировка Яндекс Python', 'yandex']]) {
+    const result = await searchCatalog({ query, preview: true });
+    assert.equal(result.target.company, company, query);
+    assert.ok(result.companyCount >= 3, query);
+    assert.ok(result.cards.every(card => !card.company || card.company === company), query);
+  }
+});
+
+test('темп подготовки включает сегодняшний день и дату цели', () => {
+  const today = new Date(2026, 11, 17, 15);
+  assert.equal(deadlineInfo('2026-12-19', 8, today), 'До даты цели — 2 дн. · 3 задания в день');
+  assert.equal(deadlineInfo('2026-12-17', 8, today), 'Собеседование сегодня · 8 заданий в день');
+  assert.equal(deadlineInfo('2026-12-16', 8, today), 'Дата цели прошла');
 });
 
 test('при ошибке модели ответ не оценивается случайно, пустой ответ пропущен, точный эталон засчитан', async () => {

@@ -39,6 +39,9 @@ export function createWorkspaceStore(filename) {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS one_interview_draft ON interviews(goal_id) WHERE finished IS NULL;
   `);
+  if (!db.prepare('PRAGMA table_info(goals)').all().some(column => column.name === 'deadline')) {
+    db.exec("ALTER TABLE goals ADD COLUMN deadline TEXT NOT NULL DEFAULT ''");
+  }
   const get = (statement, ...args) => db.prepare(statement).get(...args);
   const all = (statement, ...args) => db.prepare(statement).all(...args);
   const run = (statement, ...args) => db.prepare(statement).run(...args);
@@ -60,8 +63,8 @@ export function createWorkspaceStore(filename) {
   }
   function createGoal(user, details) {
     const id = randomUUID();
-    run('INSERT INTO goals VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      id, user, details.title, details.company, details.role, details.grade, details.language, now());
+    run('INSERT INTO goals (id, user_id, title, company, role, grade, language, created, deadline) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      id, user, details.title, details.company, details.role, details.grade, details.language, now(), details.deadline);
     return id;
   }
   function interview(user, id) {
@@ -103,6 +106,15 @@ export function createWorkspaceStore(filename) {
         WHERE goals.user_id = ? GROUP BY goals.id ORDER BY goals.created DESC`, user);
     },
     goal,
+    updateDeadline(user, id, deadline) {
+      goal(user, id);
+      run('UPDATE goals SET deadline = ? WHERE id = ? AND user_id = ?', deadline, id, user);
+    },
+    removeInterview(user, id) {
+      const row = interview(user, id);
+      if (!row.finished) throw invalid('Удалять можно завершённые попытки.', 409);
+      run('DELETE FROM interviews WHERE id = ?', id);
+    },
     taskList(user, id) {
       goal(user, id);
       return all('SELECT * FROM tasks WHERE goal_id = ? ORDER BY added DESC, question_id', id);

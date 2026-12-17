@@ -1,17 +1,19 @@
-import { feedbackText, historyView, goalView, interviewView, practiceDialog, saveDialog, authDialog } from './workspace-views.js';
+import { companyLabels, languageNames, roleLanguages } from './catalog-options.js';
+import { deadlineDialog, deadlineInfo, feedbackText, historyView, goalView, interviewView, practiceDialog, saveDialog, authDialog } from './workspace-views.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#dialog');
 const dialogContent = document.querySelector('#dialog-content');
 const account = document.querySelector('#account');
 const state = {
-  user: null, visible: 30, route: '', data: null, selected: new Set(), search: null, filters: {},
+  user: null, visible: 30, route: '', data: null, selected: new Set(), search: null, query: '', sourceGoal: '',
   goalFilters: {}, draft: null, index: 0, afterLogin: null
 };
 let routeVersion = 0;
+let searchVersion = 0;
 const labels = {
   intern: 'Стажёр', junior: 'Junior', middle: 'Middle', senior: 'Senior',
-  backend: 'Backend', frontend: 'Frontend', yandex: 'Яндекс', tbank: 'Т-Банк'
+  backend: 'Backend', frontend: 'Frontend', ...companyLabels
 };
 const gradeOrder = ['intern', 'junior', 'middle', 'senior'];
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -22,8 +24,8 @@ const select = (name, title, values, active = '') => '<label>' + title + '<selec
     (active === value ? ' selected' : '') + '>' + escape(text) + '</option>').join('') + '</select></label>';
 const grades = gradeOrder.map(id => [id, labels[id]]);
 const roles = [['backend', 'Backend'], ['frontend', 'Frontend']];
-const languages = ['Python', 'JavaScript', 'TypeScript'].map(language => [language, language]);
-const companies = [['yandex', 'Яндекс'], ['tbank', 'Т-Банк'], ['ozon', 'Ozon'], ['vk', 'VK'], ['sber', 'Сбер'], ['avito', 'Авито'], ['wb', 'Wildberries'], ['alfa', 'Альфа-Банк'], ['mts', 'МТС']];
+const languages = languageNames.map(language => [language, language]);
+const companies = Object.entries(companyLabels);
 const view = { escape, labels, select, grades, roles, languages, companies };
 
 async function api(url, method = 'GET', data) {
@@ -46,10 +48,14 @@ function openDialog(markup) {
   if (!dialog.open) dialog.showModal();
 }
 function updateAccount() {
+  const avatar = '<span class="avatar" aria-hidden="true">' +
+    (state.user ? escape(state.user.email.slice(0, 1).toUpperCase()) : '👤') + '</span>';
   account.innerHTML = state.user
-    ? '<span class="email" title="' + escape(state.user.email) + '">' + escape(state.user.email) +
-      '</span><button class="outline" type="button" data-action="logout">Выйти</button>'
-    : '<button type="button" class="outline" data-action="login">Войти</button>';
+    ? '<div class="profile">' + avatar + '<div><strong>Ваш профиль</strong><span class="email" title="' +
+      escape(state.user.email) + '">' + escape(state.user.email) + '</span></div></div>' +
+      '<button class="text-button profile-exit" type="button" data-action="logout">Выйти</button>'
+    : '<div class="profile">' + avatar + '<strong>Личный кабинет</strong></div>' +
+      '<p>Сохраняйте цели и отслеживайте прогресс.</p><button type="button" class="primary" data-action="login">Войти</button>';
 }
 
 function tags(item) {
@@ -61,20 +67,22 @@ view.tags = tags;
 function listing() {
   if (!state.search) {
     return `<header class="section-bar"><h2>Быстрый старт</h2></header>
-      <div class="tracks">${[['Backend', 'Python', 'PY'], ['Backend', 'JavaScript', 'JS'], ['Backend', 'TypeScript', 'TS'],
-        ['Frontend', 'JavaScript', 'JS'], ['Frontend', 'TypeScript', 'TS']].map(([role, lang, icon]) =>
-        `<button data-action="track" data-lang="${lang}" data-role="${role.toLowerCase()}">
-        <b class="tile ${icon}">${icon}</b><span>${lang}<small>${role}</small></span><i>↗</i></button>`).join('')}</div>`;
+      <div class="tracks">${[['Т-Банк', 'Backend · Python · Стажёр', 'Т', 'Стажировка Backend Python в Т-Банке'],
+        ['Ozon', 'Backend · Go · Стажёр', 'GO', 'Стажировка Backend Go в Ozon'],
+        ['Яндекс', 'Frontend · TypeScript · Junior', 'TS', 'Junior Frontend TypeScript в Яндексе'],
+        ['Сбер', 'Backend · Java · Стажёр', 'JV', 'Стажировка Backend Java в Сбере']].map(([title, subtitle, icon, query]) =>
+        `<button data-action="track" data-query="${query}"><b class="tile ${icon}">${icon}</b>
+          <span>${title}<small>${subtitle}</small></span><i aria-hidden="true">↗</i></button>`).join('')}</div>`;
   }
   const { cards, fallback, companyName, focus } = state.search;
   const explanation = fallback ? 'Для компании «' + escape(companyName) +
-    '» пока нет материалов по выбранной позиции. Ниже — общие вопросы по вашим фильтрам.' : '';
+    '» пока нет материалов по этому запросу. Ниже — общая подборка.' : '';
   if (!cards.length) return '<div class="empty"><h2>Нет подходящих вопросов</h2><p>' +
     (fallback ? 'Для компании «' + escape(companyName) + '» пока нет материалов. ' : '') +
-    'Снимите часть фильтров или попробуйте запрос по теме, например «SQL JOIN».</p></div>';
+    'Уточните название, стек или грейд в строке поиска.</p></div>';
   const allSelected = state.selected.size === cards.length;
   const blocks = companyName ?
-    [['По материалам компании «' + escape(companyName) + '»', cards.filter(card => card.company)],
+    [['Подборка для «' + escape(companyName) + '»', cards.filter(card => card.company)],
       ['Общие вопросы по позиции', cards.filter(card => !card.company)]] : [['', cards]];
   let left = state.visible;
   const groups = blocks.map(([title, group]) => {
@@ -100,48 +108,40 @@ function listing() {
 }
 
 function searchView() {
-  const filter = state.filters;
-  main.innerHTML = '<header class="page-heading"><h1 id="headline">Поиск вопросов</h1>' +
-    '<p>Подберите вопросы к собеседованию и сохраните их в одну или несколько целей.</p></header>' +
+  main.innerHTML = '<header class="page-heading"><h1 id="headline">Поиск вопросов</h1></header>' +
     '<section class="search-panel" aria-labelledby="headline"><form id="search-form" role="search"><div class="search-row">' +
-    '<input aria-label="Тема или вакансия" id="query" name="query" type="search" maxlength="500" value="' + escape(filter.query) +
-    '" placeholder="Например, Junior Python в Яндексе"><button type="submit" class="primary">Найти вопросы</button></div>' +
-    '<div class="filters">' + select('role', 'Направление', [['', 'Все направления'], ...roles], filter.role || '') +
-    select('language', 'Язык', [['', 'Любой язык'], ...languages], filter.language || '') +
-    select('company', 'Компания', [['', 'Любая компания'], ...companies], filter.company || '') +
-    select('grade', 'Грейд', [['', 'Все грейды'], ...grades], filter.grade || '') + '</div>' +
-    '<div class="examples"><button type="button" data-action="example" data-query="SQL JOIN">SQL JOIN</button>' +
-    '<button type="button" data-action="example" data-query="DOM">DOM</button>' +
-    '<button type="button" data-action="example" data-query="HTTP">HTTP</button>' +
-    '<button class="text-button" type="button" data-action="clear">Сбросить всё</button></div></form>' +
+    '<input aria-label="Тема или вакансия" id="query" name="query" type="search" required maxlength="500" value="' + escape(state.query) +
+    '" placeholder="Компания, должность или технология"><button type="submit" class="primary">Найти вопросы</button></div></form>' +
     '</section><p id="page-status" class="status" role="status"></p><section id="results" aria-label="Результаты">' +
     listing() + '</section>';
-  syncLanguages(document.getElementById('search-form'));
 }
 
 function syncLanguages(form) {
-  const option = form.elements.language.querySelector('[value="Python"]');
-  option.disabled = form.elements.role.value === 'frontend';
-  if (option.disabled && option.selected) form.elements.language.value = '';
+  const allowed = roleLanguages[form.elements.role.value] ?? languageNames;
+  for (const option of form.elements.language.options) {
+    option.disabled = Boolean(option.value && !allowed.includes(option.value));
+    if (option.disabled && option.selected) form.elements.language.value = '';
+  }
 }
 
 function authView() {
-  main.innerHTML = '<section class="empty"><h1>' + (state.route === 'history' ? 'История собеседований' : 'Мои цели') + '</h1><p>Войдите, чтобы сохранять задания и видеть историю собеседований.</p>' +
+  main.innerHTML = '<section class="empty"><h1>' + (state.route === 'progress' ? 'Прогресс' : 'Мои цели') + '</h1><p>Войдите, чтобы сохранять задания и видеть историю собеседований.</p>' +
     '<button class="primary" type="button" data-action="login">Войти или создать аккаунт</button></section>';
 }
 
 async function renderRoute() {
   const parts = (location.hash.slice(1) || 'search').split('/');
-  const [route, id] = parts;
+  const [name, id] = parts;
+  const route = name === 'history' ? 'progress' : name;
   const ticket = ++routeVersion;
   state.route = route;
   state.data = null;
-  for (const [tab, active] of [['#search-tab', route === 'search'], ['#goals-tab', ['goal', 'goals', 'interview'].includes(route)], ['#history-tab', route === 'history']]) {
+  for (const [tab, active] of [['#search-tab', route === 'search'], ['#goals-tab', ['goal', 'goals', 'interview'].includes(route)], ['#history-tab', route === 'progress']]) {
     const element = document.querySelector(tab);
     if (active) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
   }
-  if (route === 'search' || !['goals', 'goal', 'interview', 'history'].includes(route)) {
+  if (route === 'search' || !['goals', 'goal', 'interview', 'progress'].includes(route)) {
     if (route !== 'search') { location.hash = 'search'; return; }
     searchView();
     return;
@@ -149,7 +149,7 @@ async function renderRoute() {
   if (!state.user) { authView(); return; }
   main.innerHTML = '<div class="status" role="status">Загружаем…</div>';
   try {
-    if (route === 'history') {
+    if (route === 'progress') {
       const [{ history }, { goals }] = await Promise.all([api('/history'), api('/goals')]);
       if (ticket === routeVersion) main.innerHTML = historyView({ history, goals }, id, view);
       return;
@@ -164,7 +164,9 @@ async function renderRoute() {
           '<a class="goal-card" href="#goal/' + goal.id + '"><div class="tags">' +
           tags(goal) + '</div><h2>' + escape(goal.title) + '</h2><p>' +
           (goal.company ? escape(goal.company) + ' · ' : '') + goal.passed + ' из ' + goal.taskCount + ' зачтено</p>' +
-          '<progress max="' + Math.max(goal.taskCount, 1) + '" value="' + goal.passed + '"></progress></a>'
+          '<progress max="' + Math.max(goal.taskCount, 1) + '" value="' + goal.passed + '"></progress>' +
+          (goal.deadline ? '<p class="deadline" data-date="' + escape(goal.deadline) + '" data-remaining="' +
+            (goal.taskCount - goal.passed) + '">' + deadlineInfo(goal.deadline, goal.taskCount - goal.passed) + '</p>' : '') + '</a>'
         ).join('') + '</div>' : '<div class="empty"><h2>Пока нет целей</h2><p>Создайте цель здесь или добавьте вопросы прямо из поиска.</p>' +
         '<a class="outline" href="#search">Найти вопросы</a></div>');
     } else if (route === 'goal') {
@@ -196,6 +198,7 @@ async function chooseGoals(items) {
       const target = state.search.target;
       for (const key of ['role', 'grade', 'language']) form.elements[key].value = target[key] || '';
       form.elements.company.value = state.search.companyName || '';
+      for (const checkbox of form.querySelectorAll('[name=target]')) checkbox.checked = checkbox.value === state.sourceGoal;
       syncLanguages(form);
     }
   });
@@ -205,8 +208,11 @@ function selectedItems() {
 }
 
 async function doSearch(form) {
-  const filter = Object.fromEntries(new FormData(form));
-  state.filters = filter;
+  const query = form.elements.query.value.trim();
+  if (!query) return;
+  state.query = query;
+  const filter = { query };
+  const request = ++searchVersion;
   state.selected.clear();
   state.search = null;
   state.visible = 30;
@@ -218,12 +224,8 @@ async function doSearch(form) {
   status(message, 'Ищем вопросы…');
   try {
     const result = await api('/catalog', 'POST', { ...filter, preview: true });
-    if (state.filters !== filter) return;
+    if (request !== searchVersion) return;
     state.search = result;
-    for (const key of ['role', 'grade', 'language', 'company']) {
-      if (result.target[key]) form.elements[key].value = filter[key] = result.target[key];
-    }
-    syncLanguages(form);
     if (state.route === 'search') document.querySelector('#results').innerHTML = listing();
     status(message);
     if (result.cards.length) enrichSearch(filter, result);
@@ -252,8 +254,9 @@ async function enrichSearch(filters, preview) {
   } catch { /* The locally indexed selection is already available. */ }
 }
 
-function filteredSearch(filters) {
-  state.filters = filters;
+function startSearch(query, sourceGoal = '') {
+  state.sourceGoal = sourceGoal;
+  state.query = query;
   state.search = null;
   state.selected.clear();
   if (state.route !== 'search') history.pushState(null, '', '#search');
@@ -263,26 +266,27 @@ function filteredSearch(filters) {
 }
 
 const actions = {
-  clear() {
-    state.search = null;
-    state.selected.clear();
-    state.filters = {};
-    searchView();
-  },
-  track(button) { filteredSearch({ role: button.dataset.role, language: button.dataset.lang }); },
+  track(button) { startSearch(button.dataset.query); },
   'goal-search'() {
-    const { company, role, language, grade } = state.data.goal;
-    const match = companies.find(([, name]) => name.toLowerCase() === company.toLowerCase());
-    filteredSearch({ role, language, grade, company: match?.[0] ?? '', query: !match && company ? 'В компании «' + company + '»' : '' });
+    const { id, title, company, role, language, grade } = state.data.goal;
+    const query = [labels[role], language, labels[grade], company && 'в компании «' + company + '»'].filter(Boolean).join(' ');
+    startSearch(query || title, id);
+  },
+  'toggle-goal'(button) {
+    const fields = document.querySelector('#goal-fields');
+    fields.hidden = fields.disabled = !fields.hidden;
+    button.setAttribute('aria-expanded', String(!fields.hidden));
+    if (!fields.hidden) fields.querySelector('[name=title]').focus();
+  },
+  'edit-deadline'() { openDialog(deadlineDialog(state.data.goal, view)); },
+  async 'delete-attempt'(button) {
+    if (!window.confirm('Удалить эту попытку собеседования?')) return;
+    await api('/interviews/' + button.dataset.id, 'DELETE');
+    await renderRoute();
   },
   more() {
     state.visible += 30;
     document.querySelector('#results').innerHTML = listing();
-  },
-  example(button) {
-    const form = document.querySelector('#search-form');
-    form.elements.query.value = button.dataset.query;
-    form.requestSubmit();
   },
   login() { openDialog(authDialog(false)); },
   register() { openDialog(authDialog(true)); },
@@ -356,7 +360,7 @@ document.addEventListener('click', async event => {
 
 document.addEventListener('change', event => {
   const control = event.target;
-  if (control.name === 'historyGoal') location.hash = 'history' + (control.value ? '/' + control.value : '');
+  if (control.name === 'historyGoal') location.hash = 'progress' + (control.value ? '/' + control.value : '');
   if (control.name === 'role' && control.form.id !== 'goal-filter') syncLanguages(control.form);
   if (control.name === 'question' || control.id === 'pick-all') {
     const cards = state.search.cards;
@@ -373,11 +377,6 @@ document.addEventListener('change', event => {
     save.disabled = !state.selected.size;
     save.textContent = 'Взять в работу' + (state.selected.size ? ' · ' + state.selected.size : '');
   }
-  if (control.id === 'add-new-goal') {
-    const fields = document.querySelector('#goal-fields');
-    fields.hidden = !control.checked;
-    fields.disabled = !control.checked;
-  }
   if (control.form?.id === 'goal-filter') {
     const id = state.data.goal.id;
     state.goalFilters[id] = Object.fromEntries(new FormData(control.form));
@@ -388,6 +387,17 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('input', event => {
+  if (event.target.id === 'query') {
+    state.sourceGoal = '';
+    if (!event.target.value) {
+      searchVersion++;
+      state.query = '';
+      state.search = null;
+      state.selected.clear();
+      document.querySelector('#results').innerHTML = listing();
+      status(document.querySelector('#page-status'));
+    }
+  }
   if (event.target.id === 'interview-answer') {
     state.draft[state.data.items[state.index].id] = event.target.value;
   }
@@ -406,8 +416,8 @@ const forms = {
   },
   async 'save-form'(form) {
     const data = new FormData(form);
-    const newGoal = document.querySelector('#add-new-goal').checked
-      ? Object.fromEntries(['title', 'company', 'role', 'language', 'grade'].map(name => [name, data.get(name)])) : null;
+    const newGoal = !document.querySelector('#goal-fields').disabled
+      ? Object.fromEntries(['title', 'company', 'role', 'language', 'grade', 'deadline'].map(name => [name, data.get(name)])) : null;
     const items = JSON.parse(form.dataset.items);
     const result = await api('/save', 'POST', { goals: data.getAll('target'), newGoal, items });
     dialog.close();
@@ -419,10 +429,15 @@ const forms = {
       document.querySelector('#page-status').innerHTML = 'Задания сохранены. <a href="#goal/' + result.ids.at(-1) + '">Открыть цель →</a>';
     }
   },
+  async 'deadline-form'(form, data) {
+    await api('/goals/' + state.data.goal.id, 'PATCH', { deadline: data.deadline });
+    dialog.close();
+    await renderRoute();
+  },
   async 'practice-form'(form, data) {
     const result = await api('/goals/' + form.dataset.goal + '/practice/' + form.dataset.id, 'POST', { answer: data.answer });
     status(form.querySelector('[role=status]'), (result.passed ? 'Зачтено. ' : 'Доработать. ') + feedbackText(result, data.answer));
-    if (result.passed && state.data?.goal.id === form.dataset.goal) {
+    if (result.passed && state.data?.goal?.id === form.dataset.goal) {
       const task = state.data.tasks.find(item => item.id === form.dataset.id);
       if (task) task.passed = true;
       main.innerHTML = goalView(state.data, state.goalFilters[form.dataset.goal] ?? {}, view);
@@ -430,7 +445,7 @@ const forms = {
   },
   async 'interview-form'(form) {
     const skipped = state.data.items.filter(item => !state.draft[item.id]?.trim()).length;
-    if (skipped && !window.confirm('Вопросов без ответа — ' + skipped + '. Они не будут зачтены. Завершить интервью?')) return;
+    if (skipped && skipped < state.data.items.length && !window.confirm('Вопросов без ответа — ' + skipped + '. Они не будут зачтены. Завершить интервью?')) return;
     status(form.querySelector('[role=status]'), 'Проверяем ответы. Это может занять несколько минут.');
     const controls = [...form.querySelectorAll('button, textarea')];
     controls.forEach(control => { control.disabled = true; });
@@ -465,3 +480,8 @@ try { state.user = (await api('/session')).user; }
 catch { state.user = null; }
 updateAccount();
 await renderRoute();
+setInterval(() => {
+  for (const element of main.querySelectorAll('.deadline[data-date]')) {
+    element.textContent = deadlineInfo(element.dataset.date, Number(element.dataset.remaining));
+  }
+}, 60000);

@@ -54,7 +54,7 @@ h2 { font-size:1.38rem }
 h3 { font-size:1.07rem }
 .page-heading { margin:0 0 25px }
 .page-heading p, .history-list p, .progress-panel p, .empty p, .goal-card p { color:var(--muted); margin:7px 0 0; font-size:.95rem }
-.section-bar, .actions, .examples, .tags { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.section-bar, .actions, .tags { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .section-bar { justify-content:space-between }
 .section-bar > *, label, fieldset { min-width:0; max-width:100% }
 .back { display:inline-block; margin-bottom:18px; font-size:.92rem; font-weight:700 }
@@ -73,10 +73,6 @@ textarea { resize:vertical }
 .filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:17px 0 }
 .filters.compact, #goal-filter { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .page-heading .filters { display:block; width:225px; margin:0 }
-.examples { gap:7px }
-.examples button { border-radius:20px; padding:5px 12px; color:var(--accent-ink); font-size:.8rem }
-.examples .text-button { margin-left:auto }
-.examples button:hover { background:#d9ddff }
 #results { margin-top:27px }
 .tracks,.goals-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:12px; margin-top:15px }
 .tracks button { text-align:left; justify-content:start; padding:18px 14px; gap:10px }
@@ -172,7 +168,6 @@ dialog form > label, dialog fieldset > label { margin:12px 0 }
   .filters { gap:10px; margin:13px 0 }
   .filters.compact { grid-template-columns:1fr }
   select { font-size:.79rem; padding:10px 4px }
-  .examples button { font-size:.75rem; padding:5px 7px }
   .tracks { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .tracks button { padding:12px; gap:6px }
   .tracks i { display:none }
@@ -187,4 +182,47 @@ dialog form > label, dialog fieldset > label { margin:12px 0 }
   .history-list .score { grid-row:2; width:100% }
   .ring { width:62px; height:62px }
   .ring b { width:50px; height:50px; font-size:.84rem }
+}
+.search-panel { padding:18px }
+#results { margin-top:32px }
+.tracks { grid-template-columns:repeat(auto-fit,minmax(min(223px,100%),1fr)) }
+.tracks .tile { flex:none; background:#ecebff; color:var(--accent-ink) }
+.tracks button { min-width:0 }
+.top { gap:22px }
+#account { margin-top:0; border:1px solid #e4e6f4; border-radius:15px; background:#f7f8ff; padding:13px; gap:9px }
+#account p { font-size:.8rem; color:var(--muted) }
+.profile { display:flex; text-align:left; justify-content:start; align-items:center; gap:8px; min-width:0; font-size:.89rem }
+.profile > div { min-width:0 }
+.avatar { flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:var(--accent-ink); background:#e9eaff; font-weight:800; font-size:1.04rem }
+.profile .email { display:block; font-size:.76rem; text-align:left; max-width:142px }
+.profile-exit { justify-self:start; padding:4px 8px }
+.goal-picker { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); max-height:172px; overflow:auto }
+.goal-picker .check { padding:10px; border-radius:10px; background:var(--paper); overflow-wrap:anywhere }
+.goal-picker .check:has(:checked) { background:var(--accent-soft) }
+.goal-field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px }
+.save-goals { margin-top:12px }
+.progress-panel .deadline { font-weight:750; color:var(--accent-ink) }
+.deadline:empty { display:none }
+.deadline-button { padding:6px 0 }
+.progress-totals { display:flex; gap:12px; margin-bottom:22px }
+.progress-totals > div { display:grid; min-width:135px; background:var(--accent-soft); padding:12px 18px; border-radius:12px; color:var(--accent-ink); font-size:.84rem }
+.progress-totals strong { font-size:1.35rem }
+.attempt-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center }
+@media(max-width:1050px) {
+  .top { gap:8px }
+  #account { padding:5px 8px; display:flex; align-items:center }
+  #account p, #account strong, .profile .email { display:none }
+  #account .primary { padding:8px 12px }
+  .avatar { width:27px; height:27px }
+}
+@media(max-width:580px) {
+  .search-panel { padding:13px }
+  .tracks { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tracks button { align-items:flex-start }
+  .tracks .tile { width:29px; height:29px; font-size:.7rem }
+  .tracks small { font-size:.72rem }
+  .goal-field-row { grid-template-columns:1fr }
+  .progress-totals > div { min-width:0 }
+  .attempt-row { grid-template-columns:1fr }
+  .attempt-row button { justify-self:end }
 }
