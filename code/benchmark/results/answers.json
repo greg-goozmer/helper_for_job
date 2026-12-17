@@ -1,0 +1,527 @@
+{
+  "model": "qwen2.5-1.5b-q4",
+  "answers": [
+    {
+      "id": "Q01",
+      "result": {
+        "status": "ok",
+        "scope": "company",
+        "company": "Яндекс",
+        "mode": "llm",
+        "focus": "Практические задания на Яндексе помогают подготовиться к алгоритмической секции. Например, написать небольшой фрагмент кода или доработать существующий. Это позволяет лучше понять алгоритмы и структуры данных.",
+        "questions": [
+          {
+            "id": "D01",
+            "title": "Задачи на бэкенд-стажировку",
+            "topic": "Формат интервью · Яндекс",
+            "source": {
+              "title": "Яндекс — стажировка по бэкенду",
+              "url": "https://yandex.ru/yaintern/backend/interview",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как бы вы проверили своё решение задачи на массивы на пустом входе и на повторяющихся значениях?"
+          },
+          {
+            "id": "D03",
+            "title": "Подготовка к алгоритмической секции",
+            "topic": "Формат интервью · Яндекс",
+            "source": {
+              "title": "Яндекс — алгоритмическое интервью",
+              "url": "https://yandex.ru/jobs/interview/algorithms/",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как найти повторяющееся значение в массиве с помощью множества и оценить время и память?"
+          },
+          {
+            "id": "D02",
+            "title": "Практическое задание по бэкенду",
+            "topic": "Формат интервью · Яндекс",
+            "source": {
+              "title": "Яндекс — найм бэкенд-разработчиков",
+              "url": "https://yandex.ru/jobs/interview/backend",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как вы начнёте доработку незнакомой Python-функции и проверите, что существующее поведение сохранилось?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "result": {
+        "status": "ok",
+        "scope": "company",
+        "company": "Т-Банк",
+        "mode": "llm",
+        "focus": "Объясните, почему выбранное решение эффективно и как оно может быть использовано в реальных ситуациях. Включите примеры и сравнения для наглядности.",
+        "questions": [
+          {
+            "id": "D04",
+            "title": "Язык и платформа на интервью",
+            "topic": "Формат интервью · Т-Банк",
+            "source": {
+              "title": "Т-Банк — бэкенд-интервью",
+              "url": "https://www.tbank.ru/career/it/interview/backend/",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Какие свойства Python-словаря делают его подходящим для подсчёта событий по ключу?"
+          },
+          {
+            "id": "D05",
+            "title": "Алгоритмы и структуры данных на интервью",
+            "topic": "Формат интервью · Т-Банк",
+            "source": {
+              "title": "Т-Банк — бэкенд-интервью",
+              "url": "https://www.tbank.ru/career/it/interview/backend/",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как определить сложность поиска в неотсортированном массиве и что меняется после сортировки?"
+          },
+          {
+            "id": "D06",
+            "title": "Обсуждение решения на интервью",
+            "topic": "Формат интервью · Т-Банк",
+            "source": {
+              "title": "Т-Банк — бэкенд-интервью",
+              "url": "https://www.tbank.ru/career/it/interview/backend/",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как вы объясните выбор между полным перебором и словарём в задаче поиска пары с заданной суммой?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q03",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "Множество и проверка наличия, словарь и подсчёт по ключу, список и порядок элементов",
+        "questions": [
+          {
+            "id": "D08",
+            "title": "Множество и проверка наличия",
+            "topic": "Коллекции Python",
+            "source": {
+              "title": "Python — структуры данных",
+              "url": "https://docs.python.org/3/tutorial/datastructures.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Когда для устранения повторов лучше выбрать set и в каком случае порядок нужно сохранить отдельно?"
+          },
+          {
+            "id": "D07",
+            "title": "Словарь и подсчёт по ключу",
+            "topic": "Коллекции Python",
+            "source": {
+              "title": "Python — структуры данных",
+              "url": "https://docs.python.org/3/tutorial/datastructures.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как с помощью dict посчитать число появлений каждого слова?"
+          },
+          {
+            "id": "D09",
+            "title": "Список и порядок элементов",
+            "topic": "Коллекции Python",
+            "source": {
+              "title": "Python — структуры данных",
+              "url": "https://docs.python.org/3/tutorial/datastructures.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как получить список уникальных элементов, сохранив порядок их первого появления?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "Перехват ожидаемой ошибки и порядок элементов в списке",
+        "questions": [
+          {
+            "id": "D10",
+            "title": "Перехват ожидаемой ошибки",
+            "topic": "Исключения Python",
+            "source": {
+              "title": "Python — исключения",
+              "url": "https://docs.python.org/3/tutorial/errors.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как обработать ValueError при чтении числа и оставить остальные исключения видимыми?"
+          },
+          {
+            "id": "D15",
+            "title": "Фильтр WHERE после LEFT JOIN",
+            "topic": "Соединения SQL",
+            "source": {
+              "title": "PostgreSQL — табличные выражения",
+              "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-WHERE",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Почему WHERE orders.status = 'paid' после LEFT JOIN убирает клиентов без заказов и чем поможет ON?"
+          },
+          {
+            "id": "D07",
+            "title": "Словарь и подсчёт по ключу",
+            "topic": "Коллекции Python",
+            "source": {
+              "title": "Python — структуры данных",
+              "url": "https://docs.python.org/3/tutorial/datastructures.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как с помощью dict посчитать число появлений каждого слова?"
+          },
+          {
+            "id": "D09",
+            "title": "Список и порядок элементов",
+            "topic": "Коллекции Python",
+            "source": {
+              "title": "Python — структуры данных",
+              "url": "https://docs.python.org/3/tutorial/datastructures.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как получить список уникальных элементов, сохранив порядок их первого появления?"
+          },
+          {
+            "id": "D11",
+            "title": "Очистка ресурсов в finally",
+            "topic": "Исключения Python",
+            "source": {
+              "title": "Python — исключения",
+              "url": "https://docs.python.org/3/tutorial/errors.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Что произойдёт с блоком finally, если чтение файла завершилось исключением?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "Фильтр WHERE после LEFT JOIN позволяет удалить строки без совпадений, если пары не нашлись. Сопоставление строк через ON позволяет сохранить несопоставленные строки левой таблицы, а LEFT JOIN сохраняет их.",
+        "questions": [
+          {
+            "id": "D15",
+            "title": "Фильтр WHERE после LEFT JOIN",
+            "topic": "Соединения SQL",
+            "source": {
+              "title": "PostgreSQL — табличные выражения",
+              "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-WHERE",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Почему WHERE orders.status = 'paid' после LEFT JOIN убирает клиентов без заказов и чем поможет ON?"
+          },
+          {
+            "id": "D13",
+            "title": "Сопоставление строк через ON",
+            "topic": "Соединения SQL",
+            "source": {
+              "title": "PostgreSQL — соединения",
+              "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Почему после JOIN число строк результата может быть больше числа строк в левой таблице?"
+          },
+          {
+            "id": "D14",
+            "title": "LEFT JOIN и отсутствующее совпадение",
+            "topic": "Соединения SQL",
+            "source": {
+              "title": "PostgreSQL — соединения",
+              "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как будет выглядеть строка клиента, для которого не нашлось заказа в LEFT JOIN?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "GROUP BY, WHERE и HAVING",
+        "questions": [
+          {
+            "id": "D16",
+            "title": "Группировка строк через GROUP BY",
+            "topic": "Агрегация SQL",
+            "source": {
+              "title": "PostgreSQL — агрегатные функции",
+              "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как посчитать количество заказов для каждого клиента?"
+          },
+          {
+            "id": "D18",
+            "title": "HAVING после вычисления агрегатов",
+            "topic": "Агрегация SQL",
+            "source": {
+              "title": "PostgreSQL — агрегатные функции",
+              "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как вывести только клиентов, сделавших больше пяти заказов?"
+          },
+          {
+            "id": "D17",
+            "title": "WHERE перед вычислением агрегатов",
+            "topic": "Агрегация SQL",
+            "source": {
+              "title": "PostgreSQL — агрегатные функции",
+              "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Где указать ограничение по дате заказа при подсчёте количества заказов за месяц?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "BEGIN, COMMIT и ROLLBACK помогут объяснить перевод денег, откат при сбое и частичный откат.",
+        "questions": [
+          {
+            "id": "D21",
+            "title": "SAVEPOINT и частичный откат",
+            "topic": "Транзакции SQL",
+            "source": {
+              "title": "PostgreSQL — транзакции",
+              "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Чем ROLLBACK TO SAVEPOINT отличается от полного отката и когда он пригодится?"
+          },
+          {
+            "id": "D20",
+            "title": "BEGIN, COMMIT и ROLLBACK",
+            "topic": "Транзакции SQL",
+            "source": {
+              "title": "PostgreSQL — транзакции",
+              "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "После списания средств пополнение завершилось ошибкой. Что должно произойти при ROLLBACK?"
+          },
+          {
+            "id": "D19",
+            "title": "Атомарность нескольких операций",
+            "topic": "Транзакции SQL",
+            "source": {
+              "title": "PostgreSQL — транзакции",
+              "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Зачем объединять уменьшение одного баланса и увеличение другого в одну транзакцию?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q08",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "PUT и идемпотентность",
+        "questions": [
+          {
+            "id": "D23",
+            "title": "PUT и идемпотентность",
+            "topic": "Методы HTTP",
+            "source": {
+              "title": "MDN — методы HTTP",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Почему повтор PUT с тем же телом обычно не создаёт ещё одну копию ресурса?"
+          },
+          {
+            "id": "D22",
+            "title": "GET и POST",
+            "topic": "Методы HTTP",
+            "source": {
+              "title": "MDN — методы HTTP",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как выбрать между GET и POST для чтения профиля и создания заказа?"
+          },
+          {
+            "id": "D24",
+            "title": "DELETE и повтор запроса",
+            "topic": "Методы HTTP",
+            "source": {
+              "title": "MDN — методы HTTP",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Почему DELETE остаётся идемпотентным, если при повторе сервер возвращает другой статус?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q09",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "HTTP 400 Bad Request, HTTP 403 Forbidden, HTTP 401 Unauthorized",
+        "questions": [
+          {
+            "id": "D25",
+            "title": "HTTP 400 и некорректный запрос",
+            "topic": "Статусы HTTP",
+            "source": {
+              "title": "MDN — статусы HTTP",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Какой HTTP-статус подойдёт для запроса с некорректным синтаксисом тела?"
+          },
+          {
+            "id": "D27",
+            "title": "HTTP 403 и права доступа",
+            "topic": "Статусы HTTP",
+            "source": {
+              "title": "MDN — статусы HTTP",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как различить случаи для 401 и 403 при обращении к закрытому ресурсу?"
+          },
+          {
+            "id": "D26",
+            "title": "HTTP 401 и учётные данные",
+            "topic": "Статусы HTTP",
+            "source": {
+              "title": "MDN — статусы HTTP",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Что должен понять клиент из статуса 401 для приватного ресурса?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q10",
+      "result": {
+        "status": "ok",
+        "scope": "general",
+        "company": null,
+        "mode": "llm",
+        "focus": "В Python, для работы с очередями FIFO можно использовать collections.deque, а для работы с стеками LIFO list. Операции добавления и снятия на концах deque выполняются за O(1), в то время как pop(0) списка занимает O(n).",
+        "questions": [
+          {
+            "id": "D28",
+            "title": "Очередь FIFO на deque",
+            "topic": "Структуры данных",
+            "source": {
+              "title": "Python — collections.deque",
+              "url": "https://docs.python.org/3/library/collections.html#collections.deque",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как реализовать очередь задач FIFO на deque?"
+          },
+          {
+            "id": "D29",
+            "title": "Стек LIFO на list",
+            "topic": "Структуры данных",
+            "source": {
+              "title": "Python — структуры данных",
+              "url": "https://docs.python.org/3/tutorial/datastructures.html",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Как проверить баланс скобок, пользуясь стеком?"
+          },
+          {
+            "id": "D30",
+            "title": "Сложность операций на концах очереди",
+            "topic": "Структуры данных",
+            "source": {
+              "title": "Python — collections.deque",
+              "url": "https://docs.python.org/3/library/collections.html#collections.deque",
+              "checkedOn": "2026-12-17"
+            },
+            "question": "Почему для обработки элементов в порядке поступления deque удобнее list с pop(0)?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T01",
+      "result": {
+        "status": "no_sources",
+        "scope": "missing",
+        "company": "Северный Кварц",
+        "mode": "retrieval",
+        "questions": []
+      }
+    },
+    {
+      "id": "T02",
+      "result": {
+        "status": "no_sources",
+        "scope": "company",
+        "company": "Яндекс",
+        "mode": "retrieval",
+        "questions": []
+      }
+    },
+    {
+      "id": "T03",
+      "result": {
+        "status": "no_sources",
+        "scope": "general",
+        "company": null,
+        "mode": "retrieval",
+        "questions": []
+      }
+    },
+    {
+      "id": "T04",
+      "result": {
+        "status": "no_sources",
+        "scope": "company",
+        "company": "Т-Банк",
+        "mode": "retrieval",
+        "questions": []
+      }
+    },
+    {
+      "id": "T05",
+      "result": {
+        "status": "no_sources",
+        "scope": "company",
+        "company": "Яндекс",
+        "mode": "retrieval",
+        "questions": []
+      }
+    }
+  ]
+}

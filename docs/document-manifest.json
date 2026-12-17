@@ -1,7 +1,7 @@
 {
   "project": "helper_for_job",
-  "checkpoint_date": "2026-10-10",
-  "stage": "checkpoint-1",
+  "checkpoint_date": "2026-12-17",
+  "stage": "checkpoint-2",
   "documents": [
     {
       "path": "README.md",
@@ -21,6 +21,10 @@
     },
     {
       "path": "docs/README.md",
+      "status": "active"
+    },
+    {
+      "path": "docs/Tech/06-rag.md",
       "status": "active"
     },
     {

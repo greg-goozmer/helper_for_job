@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3438f5">
+    <meta name="description" content="Подборка вопросов для собеседования Junior Backend по открытым материалам.">
+    <title>Поиск вопросов — Interview Assistant</title>
+    <link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/src/search.css">
+    <script type="module" src="/src/search.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/search"><span class="brand-mark" aria-hidden="true">⌘</span>Interview <strong>Assistant</strong></a>
+      <span class="track">Junior Backend</span>
+    </header>
+    <main>
+      <section class="search-panel" aria-labelledby="headline">
+        <div class="intro">
+          <h1 id="headline">Вопросы к вашему<br><em>собеседованию.</em></h1>
+          <p>Укажите компанию или тему. Подберём тренировочные вопросы и покажем, на каких материалах они основаны.</p>
+        </div>
+        <form id="search-form" role="search">
+          <label for="query">К чему вы готовитесь?</label>
+          <div class="search-row">
+            <input id="query" name="query" type="search" required minlength="2" maxlength="500" placeholder="Например, бэкенд-стажировка в Яндексе">
+            <button type="submit" class="primary">Найти вопросы</button>
+          </div>
+          <div class="examples" aria-label="Примеры запросов">
+            <button type="button" data-query="Бэкенд-стажировка в Яндексе">Яндекс</button>
+            <button type="button" data-query="Собеседование по backend в Т-Банке">Т-Банк</button>
+            <button type="button" data-query="Вопросы про LEFT JOIN и WHERE">SQL JOIN</button>
+          </div>
+        </form>
+      </section>
+      <p id="search-status" class="status" role="status"></p>
+      <section id="results" aria-labelledby="results-title" hidden>
+        <header class="result-header">
+          <h2 id="results-title">Подборка вопросов</h2>
+          <span id="result-scope" class="track"></span>
+        </header>
+        <p id="result-focus" class="result-focus" hidden></p>
+        <ul id="questions"></ul>
+      </section>
+    </main>
+  </body>
+</html>
