@@ -56,13 +56,13 @@ h1 { font-size:clamp(1.85rem,3vw,2.38rem); line-height:1.21; font-weight:800 }
 h2 { font-size:1.38rem }
 h3 { font-size:1.07rem }
 .page-heading { margin:0 0 25px }
-.page-heading p, .history-list p, .progress-panel p, .empty p, .goal-card p { color:var(--muted); margin:7px 0 0; font-size:.95rem }
+.page-heading p, .progress-panel p, .empty p { color:var(--muted); margin:7px 0 0; font-size:.95rem }
 .section-bar, .actions, .tags { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .section-bar { justify-content:space-between }
 .section-bar > *, label, fieldset { min-width:0; max-width:100% }
 .back { display:inline-block; margin-bottom:18px; font-size:.92rem; font-weight:700 }
 .history-back { float:right }
-.search-panel,.interview-panel, .goal-card, .question, .progress-panel, .empty, .history-list a, .tracks button {
+.search-panel,.interview-panel, .question, .progress-panel, .empty, .tracks button {
   background:white; padding:21px 24px; border:1px solid var(--line); border-radius:19px; box-shadow:0 3px 8px #2b316703
 }
 input,select,textarea { font:inherit; color:var(--ink); border:1px solid #dfe3ef; background:white; border-radius:11px; padding:11px 12px; display:block; min-width:0; width:100% }
@@ -112,7 +112,7 @@ main:not(:has(.tracks)) .search-row { width:100% }
 .art span svg { width:64%; height:64%; stroke-width:2.4 }
 .art .done-badge svg { stroke-width:3.3 }
 
-.goals-grid,.tracks { display:grid; gap:16px; margin-top:18px }
+.tracks { display:grid; gap:16px; margin-top:18px }
 .tracks { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .tracks button { flex-direction:column; align-items:flex-start; gap:6px; min-width:0; padding:22px; border-radius:23px; text-align:left; transition:transform .2s,box-shadow .2s,border-color .2s }
 .tracks button:hover { transform:translateY(-3px) }
@@ -133,7 +133,7 @@ main:not(:has(.tracks)) .search-row { width:100% }
 .count { font-size:.83rem; color:#185da6; background:#deedff; padding:3px 9px; border-radius:9px; vertical-align:middle; letter-spacing:0 }
 .grade-group { margin:18px 0 26px }
 .grade-group h3 { margin-bottom:10px }
-.question-grid, .history-list { display:grid; grid-template-columns:minmax(0,1fr); gap:11px }
+.question-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:11px }
 .question { padding:17px 20px }
 .result, .tasks article { display:grid; gap:16px; align-items:center; grid-template-columns:auto minmax(0,1fr) auto }
 .tasks article { grid-template-columns:minmax(0,1fr) auto }
@@ -152,20 +152,14 @@ summary { font-size:.85rem; color:var(--accent-ink); font-weight:700; cursor:poi
 .check { display:inline-flex; align-items:center; gap:8px; cursor:pointer }
 input[type=checkbox] { width:18px; height:18px; padding:0; margin:0; flex:none; cursor:pointer; accent-color:var(--accent) }
 .more { display:flex; margin:auto }
-.goals-grid { grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)) }
-.goal-card { color:inherit }
-.goal-card h2 { margin-top:10px }
-.goal-card:hover,.history-list a:hover,.tracks button:hover { border-color:#86beff; box-shadow:0 5px 25px #0869e80c }
-progress { accent-color:var(--accent); height:9px; width:100%; display:block; margin-top:10px }
+
+.tracks button:hover { border-color:#86beff; box-shadow:0 5px 25px #0869e80c }
+
 .progress-panel { display:flex; flex-wrap:wrap; align-items:center; gap:18px; background:linear-gradient(110deg,#e2f0ff,#f1f8ff); border-color:#d6e8ff; margin-bottom:28px }
 .progress-panel .primary { margin-left:auto }
 .ring,.ring b { width:78px; height:78px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--accent) var(--pct),#c5dff9 0) }
 .ring b { background:#f6faff; width:64px; height:64px; color:var(--accent-ink) }
-.history-list { list-style:none; padding:0 }
-.history-list a { display:flex; align-items:center; gap:24px; color:inherit }
-.history-list p { font-size:.86rem }
-.history-list .score { margin-left:auto; font-size:.93rem; min-width:140px }
-.history-list a > span { color:var(--accent); font-size:1.3rem }
+
 .empty { padding:40px 23px; text-align:center }
 .empty :is(.primary,.outline) { margin-top:18px }
 .interview-panel h2,.practice-question { margin:15px 0 }
@@ -188,10 +182,6 @@ dialog form > label, dialog fieldset > label { margin:12px 0 }
 .progress-panel .deadline { font-weight:750; color:var(--accent-ink) }
 .deadline:empty { display:none }
 .deadline-button { padding:6px 0 }
-.progress-totals { display:flex; gap:12px; margin-bottom:22px }
-.progress-totals > div { display:grid; min-width:135px; background:var(--accent-soft); padding:12px 18px; border-radius:12px; color:var(--accent-ink); font-size:.84rem }
-.progress-totals strong { font-size:1.35rem }
-.attempt-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center }
 
 dialog:has(#auth-form) { width:min(430px,94%); padding:28px }
 #auth-form p,.surface p { color:var(--muted); font-size:.94rem; margin:7px 0 16px }
@@ -283,10 +273,10 @@ dialog:has(#auth-form) { width:min(430px,94%); padding:28px }
   .profile-summary small { font-size:.85rem }
   .profile-summary { padding:15px 0 }
   .profile-details { gap:13px }
-  .surface,.question, .interview-panel, .progress-panel, .history-list a, dialog { padding:17px; border-radius:18px }
+  .surface,.question, .interview-panel, .progress-panel, dialog { padding:17px; border-radius:18px }
   .surface h2 { font-size:1.12rem }
   .filters { gap:10px; margin:13px 0 }
-  .filters.compact,.goal-field-row,.attempt-row { grid-template-columns:1fr }
+  .filters.compact,.goal-field-row { grid-template-columns:1fr }
   select { font-size:.8rem; padding:10px 4px }
   .page-heading { margin-bottom:18px }
   .page-heading p { font-size:.88rem }
@@ -295,14 +285,142 @@ dialog:has(#auth-form) { width:min(430px,94%); padding:28px }
   h2 { font-size:1.18rem }
   .batch .actions { width:100%; justify-content:space-between; gap:4px }
   .batch .primary,.batch .check { font-size:.79rem; padding:9px 6px }
-  .history-list a { display:grid; gap:8px; grid-template-columns:1fr auto }
-  .history-list .score { grid-row:2; width:100% }
+
   .ring { width:62px; height:62px }
   .ring b { width:50px; height:50px; font-size:.84rem }
-  .progress-totals > div { min-width:0 }
-  .attempt-row button { justify-self:end }
 }
 @media(max-width:370px) {
   #account button .icon,.track-head > svg { display:none }
   .tabs a { font-size:.73rem }
+}
+
+/* Goals and interview history */
+.dashboard-head {
+  position:relative; isolation:isolate; overflow:hidden; padding:34px 46px; border-radius:32px;
+  background:linear-gradient(110deg,#e7f2ff 15%,#dceeff 65%,#c7e4ff); border:1px solid #d6e9ff;
+}
+.dashboard-head::before {
+  content:""; position:absolute; z-index:-1; width:850px; height:850px; right:22%; top:50%;
+  transform:translate(50%,-50%); mask-image:radial-gradient(circle,#000 36%,transparent 71%);
+  background:repeating-radial-gradient(circle,transparent 0 57px,#ffffff8c 58px,transparent 59px 60px);
+}
+.dashboard-head img { position:absolute; z-index:-1; right:22%; top:50%; transform:translate(50%,-50%); width:32%; height:100%; object-fit:contain }
+.dashboard-head h1 { font-size:clamp(2rem,4vw,2.85rem); letter-spacing:-.045em }
+.dashboard-head p { color:#405c7c; font-weight:500; margin:9px 0 0; max-width:63% }
+.dashboard-head .primary,.dashboard-empty a { border-radius:30px; padding:12px 24px; margin-top:23px }
+.dashboard-head .primary .icon { stroke-width:2.4 }
+.dashboard-title { margin:30px 0 16px }
+.dashboard-title,.dashboard-title h2 { font-size:1.45rem; font-weight:800 }
+.dashboard-title .count { margin-left:6px; background:#e4effd; border-radius:12px }
+.dashboard-empty { border-radius:25px; margin-top:18px }
+.progress-totals { display:flex; margin-top:21px; color:#405c7c; font-size:.91rem; font-weight:600 }
+.progress-totals > div { padding:0 34px }
+.progress-totals > div:first-child { padding-left:0 }
+.progress-totals > div + div { border-left:1px solid #bfd9f3 }
+.progress-totals strong { display:block; font-size:1.88rem; font-weight:800; letter-spacing:-.035em; color:var(--accent-ink); line-height:1.2; margin-bottom:5px }
+.progress-totals small { font-size:1.1rem; font-weight:650 }
+.goal-select { position:relative; width:min(100%,255px); letter-spacing:0 }
+.goal-select .icon { position:absolute; top:50%; left:15px; transform:translateY(-50%); pointer-events:none; color:var(--accent) }
+.goal-select label { font-size:0 }
+.goal-select select { margin:0; font-size:.91rem; border-radius:25px; padding:11px 33px 11px 43px; text-overflow:ellipsis; appearance:none; cursor:pointer }
+.goal-select::after { position:absolute; content:""; right:18px; top:39%; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); pointer-events:none }
+.goals-grid,.history-list { display:grid; grid-template-columns:minmax(0,1fr); list-style:none; padding:0; margin:0; gap:13px }
+.dashboard-card {
+  background:white; border:1px solid var(--line); border-radius:24px;
+  box-shadow:0 4px 16px #10457705; transition:box-shadow .16s,border-color .16s;
+}
+.dashboard-card:hover,.dashboard-card:focus-within { border-color:#a1cfff; box-shadow:0 6px 24px #1653910f }
+.goal-card,.attempt-row a {
+  display:grid; grid-template-columns:auto minmax(0,1fr) 205px auto; align-items:center;
+  padding:24px 28px; gap:19px; color:inherit; border-radius:24px;
+}
+.dashboard-card .tile { height:54px; width:54px; border-radius:17px }
+.dashboard-card .neutral { color:var(--accent); background:var(--accent-soft) }
+.neutral svg { width:27px; height:27px; stroke-width:1.7 }
+.card-copy h3 { font-weight:800; font-size:1.17rem; line-height:1.4; letter-spacing:-.025em }
+.card-copy p,.no-tasks,.score small { color:var(--muted); font-size:.89rem; font-weight:550; margin-top:5px }
+.goal-date { display:flex; align-items:center; gap:6px; color:var(--accent-ink); font-size:.85rem; margin-top:8px; font-weight:650 }
+.goal-date svg { width:16px; height:16px }
+.score { display:flex; gap:14px; align-items:center; font-variant-numeric:tabular-nums }
+.score strong,.score small { display:block; margin:0 }
+.score strong { font-size:1.04rem; font-weight:800 }
+.dial {
+  --dial-color:var(--accent); display:grid; place-items:center; width:62px; height:62px;
+  border-radius:50%; background:conic-gradient(var(--dial-color) var(--pct),#e2eefc 0);
+}
+.dial b { display:grid; place-items:center; width:calc(100% - 11px); height:calc(100% - 11px); font-size:.84rem; font-weight:800; border-radius:50%; background:white; color:var(--accent-ink) }
+.complete .dial { --dial-color:#15af87 }
+.complete b { color:#05785e }
+.card-open { display:flex; justify-content:center; align-items:center; gap:9px; background:var(--accent-soft); padding:12px 19px; border-radius:28px; color:var(--accent-ink); font-size:.91rem; font-weight:750 }
+.goal-card:hover .card-open,.attempt-row a:hover .card-open { background:var(--accent); color:white }
+.attempt-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding-right:20px }
+.attempt-row a { padding-block:19px; padding-right:16px }
+.delete-attempt { width:42px; height:42px; padding:0; border-radius:50%; color:#7086a1 }
+.delete-attempt:hover,.delete-attempt:focus-visible { color:#ba293a; background:#ffeff1 }
+.goal-footer { display:flex; justify-content:flex-end; padding-top:16px; border-top:1px solid var(--line); margin-top:24px }
+.goal-footer button { color:#a62339; border-radius:24px; padding:11px 16px }
+.goal-footer button:hover { color:#951a30; background:#ffeff1 }
+dialog:has(#delete-form) { width:min(440px,93%); padding:28px }
+#delete-form > p:not(.status) { font-size:.95rem; color:var(--muted); margin:12px 0 22px }
+#delete-form .actions { justify-content:flex-end }
+#delete-form button { border-radius:25px }
+#delete-form .primary { background:#bc3043 }
+#delete-form .primary:hover { background:#a32336 }
+
+@media(min-width:741px) {
+  .goal-card .card-open { min-width:168px }
+}
+@media(max-width:900px) {
+  .dashboard-head { padding:28px }
+  .goal-card,.attempt-row a { grid-template-columns:auto minmax(0,1fr) 155px auto; padding:18px; gap:12px }
+  .attempt-row { padding-right:10px }
+  .card-open { padding-inline:13px }
+  .attempt-row a { padding-right:6px }
+  .score { gap:9px }
+  .progress-totals > div { padding-inline:20px }
+}
+@media(max-width:740px) {
+  .goal-card,.attempt-row a { grid-template-columns:auto minmax(0,1fr) auto; padding:18px; gap:15px 11px }
+  .attempt-row { display:block; position:relative; padding:0 }
+  .dashboard-card .tile { width:42px; height:42px; border-radius:13px }
+  .card-copy { grid-column:2/-1 }
+  .card-copy h3 { font-size:1.03rem }
+  .card-copy p { font-size:.8rem }
+  .attempt-row .card-copy { margin-right:32px }
+  .delete-attempt { position:absolute; right:7px; top:14px }
+  .score,.no-tasks { grid-column:1/3 }
+  .score strong { font-size:.91rem }
+  .score small,.no-tasks { font-size:.8rem }
+  .dial { width:48px; height:48px }
+  .dial b { font-size:.7rem; width:calc(100% - 8px); height:calc(100% - 8px) }
+  .card-open { padding:10px 12px; font-size:.82rem; gap:5px }
+  .card-open svg { width:16px }
+  .goal-card .card-open { min-width:136px }
+  .dashboard-head { border-radius:24px; padding:22px }
+  .dashboard-title,.dashboard-title h2 { font-size:1.22rem }
+  .dashboard-title { margin:23px 0 14px }
+  .dashboard-head img { right:18%; width:34% }
+  .dashboard-head p { font-size:.89rem }
+  .progress-totals > div { padding-inline:13px }
+}
+@media(max-width:580px) {
+  .dashboard-head { padding:20px }
+  .dashboard-head h1 { font-size:1.8rem }
+  .dashboard-head .primary { padding:10px 16px; margin-top:16px }
+  .dashboard-head img { width:39%; right:19% }
+  .dashboard-head p { font-size:.82rem; max-width:65% }
+  .dashboard-head:has(.progress-totals) img { width:100px; height:71px; right:17%; top:38px }
+  .progress-totals { font-size:.77rem; justify-content:space-between; margin-top:24px }
+  .progress-totals strong { font-size:1.45rem }
+  .progress-totals small { font-size:.9rem }
+  .progress-totals > div { padding:0; flex:1; text-align:center }
+  .progress-totals > div:last-child { flex:1.25 }
+  .goal-select { width:100% }
+  #delete-form .actions { flex-direction:column-reverse; align-items:stretch }
+}
+@media(max-width:370px) {
+  .goal-card,.attempt-row a { padding:15px 12px }
+  .card-open svg { display:none }
+  .goal-card .card-open { min-width:111px }
+  .progress-totals { font-size:.7rem }
 }

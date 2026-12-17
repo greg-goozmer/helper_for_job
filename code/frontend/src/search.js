@@ -1,5 +1,5 @@
 import { companyLabels, languageNames, roleLanguages } from './catalog-options.js';
-import { deadlineDialog, deadlineInfo, feedbackText, historyView, goalView, interviewView, practiceDialog, saveDialog, authDialog, icon, avatar, profileDialog, profileView } from './workspace-views.js';
+import { deadlineDialog, deadlineInfo, feedbackText, historyView, goalsView, deleteDialog, goalView, interviewView, practiceDialog, saveDialog, authDialog, icon, avatar, profileDialog, profileView } from './workspace-views.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#dialog');
@@ -169,17 +169,7 @@ async function renderRoute() {
     if (ticket !== routeVersion) return;
     state.data = result;
     if (route === 'goals') {
-      main.innerHTML = '<header class="section-bar page-heading"><div><h1>Мои цели</h1><p>Выберите, к какому интервью готовитесь.</p></div>' +
-        '<button class="primary" type="button" data-action="new-goal">Новая цель</button></header>' +
-        (result.goals.length ? '<div class="goals-grid">' + result.goals.map(goal =>
-          '<a class="goal-card" href="#goal/' + goal.id + '"><div class="tags">' +
-          tags(goal) + '</div><h2>' + escape(goal.title) + '</h2><p>' +
-          (goal.company ? escape(goal.company) + ' · ' : '') + goal.passed + ' из ' + goal.taskCount + ' зачтено</p>' +
-          '<progress max="' + Math.max(goal.taskCount, 1) + '" value="' + goal.passed + '"></progress>' +
-          (goal.deadline ? '<p class="deadline" data-date="' + escape(goal.deadline) + '" data-remaining="' +
-            (goal.taskCount - goal.passed) + '">' + deadlineInfo(goal.deadline, goal.taskCount - goal.passed) + '</p>' : '') + '</a>'
-        ).join('') + '</div>' : '<div class="empty"><h2>Пока нет целей</h2><p>Создайте цель здесь или добавьте вопросы прямо из поиска.</p>' +
-        '<a class="outline" href="#search">Найти вопросы</a></div>');
+      main.innerHTML = goalsView(result.goals, view);
     } else if (route === 'goal') {
       main.innerHTML = goalView(result, state.goalFilters[id] ?? {}, view);
     } else {
@@ -298,10 +288,10 @@ const actions = {
     if (!fields.hidden) fields.querySelector('[name=title]').focus();
   },
   'edit-deadline'() { openDialog(deadlineDialog(state.data.goal, view)); },
-  async 'delete-attempt'(button) {
-    if (!window.confirm('Удалить эту попытку собеседования?')) return;
-    await api('/interviews/' + button.dataset.id, 'DELETE');
-    await renderRoute();
+  'delete-attempt'(button) { openDialog(deleteDialog(button.dataset.id, null, view)); },
+  'delete-goal'() {
+    const { goal } = state.data;
+    openDialog(deleteDialog(goal.id, goal, view));
   },
   more() {
     state.visible += 30;
@@ -438,6 +428,19 @@ document.addEventListener('input', event => {
 });
 
 const forms = {
+  async 'delete-form'(form) {
+    const { kind, id } = form.dataset;
+    await api('/' + kind + '/' + id, 'DELETE');
+    if (kind === 'goals') {
+      delete state.goalFilters[id];
+      if (state.sourceGoal === id) state.sourceGoal = '';
+    }
+    if (!form.isConnected) return;
+    dialog.close();
+    if (kind === 'goals') history.replaceState(null, '', '#goals');
+    await renderRoute();
+    if (kind === 'goals') window.scrollTo(0, 0);
+  },
   async 'profile-form'(form, data) {
     state.user = (await api('/profile', 'PUT', data)).user;
     updateAccount();

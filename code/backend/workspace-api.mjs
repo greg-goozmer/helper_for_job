@@ -142,6 +142,13 @@ export function createWorkspaceApi({
       const goalPath = pathname.match(/^\/api\/workspace\/goals\/([\w-]+)(?:\/(practice|interviews|tasks)(?:\/([\w-]+))?)?$/);
       if (goalPath) {
         const [, id, view, questionId] = goalPath;
+        if (!view && method === 'DELETE') {
+          if (checking.size && store.history(user.id, id).some(attempt => checking.has(attempt.id))) {
+            throw invalid('Дождитесь окончания проверки собеседования.', 409);
+          }
+          store.removeGoal(user.id, id);
+          return json(res, 200, { ok: true });
+        }
         if (!view && method === 'PATCH') {
           const data = await body(req);
           store.updateDeadline(user.id, id, goalDeadline(data.deadline));

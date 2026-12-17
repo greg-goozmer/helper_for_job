@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="230" viewBox="0 0 330 230" fill="none">
+  <defs>
+    <linearGradient id="blue" x1="0" x2=".8" y1="0" y2="1">
+      <stop stop-color="#6ac3ff"/><stop offset=".48" stop-color="#258cff"/><stop offset="1" stop-color="#075add"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" x2=".6" y1="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".7" stop-color="#f8fcff"/><stop offset="1" stop-color="#d8edff"/>
+    </linearGradient>
+    <linearGradient id="rim"><stop stop-color="#8cccff"/><stop offset=".35" stop-color="#348dfa"/><stop offset="1" stop-color="#125ccb"/></linearGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="180%" height="190%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#1768ce" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <g fill="#fff">
+    <path d="M47 58q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12m228 59q0 15 15 15-15 0-15 15 0-15-15-15 15 0 15-15"/>
+    <circle cx="79" cy="170" r="4"/><circle cx="240" cy="62" r="3"/>
+  </g>
+  <g filter="url(#shadow)" transform="rotate(-8 165 118)">
+    <rect x="69" y="46" width="187" height="148" rx="23" fill="#93c9ff"/>
+    <rect x="69" y="40" width="187" height="148" rx="23" fill="url(#white)" stroke="#fff" stroke-width="2"/>
+    <g stroke="#dceeff" stroke-width="2"><path d="M91 82h142M91 119h142M91 157h142"/></g>
+    <g fill="url(#blue)">
+      <rect x="97" y="132" width="23" height="30" rx="6" opacity=".47"/>
+      <rect x="134" y="111" width="23" height="51" rx="6" opacity=".65"/>
+      <rect x="171" y="120" width="23" height="42" rx="6" opacity=".85"/>
+      <rect x="208" y="97" width="23" height="65" rx="6"/>
+    </g>
+    <g stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+      <path d="m101 111 44-28 36 16 81-60m-35-2 36-1-3 36" stroke="#0859cd"/>
+      <path d="m101 108 44-28 36 16 81-60m-35-2 36-1-3 36" stroke="url(#blue)"/>
+    </g>
+  </g>
+  <g transform="translate(73 159) rotate(-10)" filter="url(#shadow)">
+    <circle cy="4" r="32" fill="#0756c3"/><circle r="32" fill="url(#blue)" stroke="#96d5ff" stroke-width="2"/>
+    <path d="m-13 0 9 10 18-19" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

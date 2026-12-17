@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="230" viewBox="0 0 330 230" fill="none">
+  <defs>
+    <linearGradient id="blue" x1="0" x2=".8" y1="0" y2="1">
+      <stop stop-color="#6ac3ff"/><stop offset=".48" stop-color="#258cff"/><stop offset="1" stop-color="#075add"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" x2=".6" y1="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".7" stop-color="#f8fcff"/><stop offset="1" stop-color="#d8edff"/>
+    </linearGradient>
+    <linearGradient id="rim"><stop stop-color="#8cccff"/><stop offset=".35" stop-color="#348dfa"/><stop offset="1" stop-color="#125ccb"/></linearGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="180%" height="190%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#1768ce" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <g fill="#fff">
+    <path d="M47 58q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12m228 59q0 15 15 15-15 0-15 15 0-15-15-15 15 0 15-15"/>
+    <circle cx="79" cy="170" r="4"/><circle cx="240" cy="62" r="3"/>
+  </g>
+  <g transform="rotate(-13 161 113)" filter="url(#shadow)">
+    <ellipse cx="149" cy="115" rx="76" ry="84" fill="url(#rim)"/>
+    <ellipse cx="159" cy="115" rx="76" ry="84" fill="url(#blue)" stroke="#97d3ff" stroke-width="2"/>
+    <ellipse cx="161" cy="115" rx="60" ry="67" fill="#184fb4"/>
+    <ellipse cx="163" cy="114" rx="60" ry="67" fill="url(#white)"/>
+    <ellipse cx="164" cy="114" rx="44" ry="49" fill="#91c5ff"/>
+    <ellipse cx="166" cy="114" rx="44" ry="49" fill="url(#blue)"/>
+    <ellipse cx="168" cy="114" rx="29" ry="32" fill="#0c5ad7"/>
+    <ellipse cx="170" cy="113" rx="29" ry="32" fill="url(#white)"/>
+    <ellipse cx="172" cy="113" rx="14" ry="16" fill="url(#blue)"/>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="m171 116 75-57" stroke="#084cae" stroke-width="12"/>
+    <path d="m171 112 75-57" stroke="url(#white)" stroke-width="9"/>
+    <path d="m222 76 5-28 37-27-5 27 27 4-36 27z" fill="#0756c3" stroke="#0756c3" stroke-width="4"/>
+    <path d="m222 71 5-28 37-27-5 27 27 4-36 27z" fill="url(#blue)" stroke="#89caff" stroke-width="2"/>
+    <path d="m224 70 35-27" stroke="#1473e5" stroke-width="3"/>
+  </g>
+  <g transform="translate(91 171)" filter="url(#shadow)">
+    <circle cy="3" r="27" fill="#b4daff"/><circle r="27" fill="url(#white)" stroke="white" stroke-width="2"/>
+    <path d="m-11 0 8 8 15-16" stroke="#1580f5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

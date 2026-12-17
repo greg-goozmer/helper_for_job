@@ -1,4 +1,9 @@
 const icons = {
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  report: '<rect x="5" y="4" width="14" height="17" rx="3"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="M9 11h6m-6 5h4"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3m-10 0 1 13q0 2 2 2h8q2 0 2-2l1-13M10 10v7m4-7v7"/>',
   account: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21v-2a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v2"/>',
   arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
   edit: '<path d="m4 15 11-11a3 3 0 0 1 4 4L8 19l-5 1Z M13 6l4 4 M14 20h7"/>',
@@ -176,28 +181,113 @@ export function goalView({ goal, tasks, history }, filter, view) {
       '">Тренироваться</button><button type="button" class="text-button" data-action="remove-task" data-id="' + item.id +
       '">Убрать из цели</button></div></article>'
     ).join('') : '<p class="empty">' + (tasks.length ? 'По выбранным фильтрам заданий нет.' : 'Добавьте вопросы из поиска.') + '</p>') +
-    '</div></section>';
+    `</div></section>
+    <footer class="goal-footer"><button type="button" class="text-button" data-action="delete-goal">
+      ${icon('trash')}Удалить цель</button></footer>`;
+}
+
+function dashboardHeader(title, artwork, content) {
+  return `<header class="dashboard-head">
+    <img alt="" src="/public/${artwork}.svg">
+    <h1>${title}</h1>${content}
+  </header>`;
+}
+
+function score(passed, total) {
+  if (!total) return '<span class="no-tasks">Пока нет заданий</span>';
+  const percent = Math.round(passed / total * 100);
+  return `<div class="score${passed === total ? ' complete' : ''}">
+    <span class="dial" style="--pct:${percent}%"><b>${percent}%</b></span>
+    <div><strong>${passed} из ${total}</strong><small>Зачтено</small></div>
+  </div>`;
+}
+
+function companyBadge(company) {
+  const key = (company || '').toLowerCase().replace(/[-‑–\s]/g, '');
+  const badge = {
+    тбанк: ['tbank', 'Т'], tbank: ['tbank', 'Т'], тинькофф: ['tbank', 'Т'],
+    ozon: ['ozon', 'OZON'], озон: ['ozon', 'OZON'],
+    яндекс: ['yandex', 'Я'], yandex: ['yandex', 'Я'],
+    сбер: ['sber', icon('tick')], сбербанк: ['sber', icon('tick')], sber: ['sber', icon('tick')]
+  };
+  const [style, mark] = Object.hasOwn(badge, key) ? badge[key] : ['neutral', icon('target')];
+  return `<span aria-hidden="true" class="tile ${style}">${mark}</span>`;
+}
+
+export function goalsView(goals, { escape, labels }) {
+  const header = dashboardHeader('Мои цели', 'goal-target', `<p>Соберите вопросы для каждой позиции и следите за подготовкой.</p>
+    <button class="primary" type="button" data-action="new-goal">${icon('plus')}Новая цель</button>`);
+  if (!goals.length) return header + `<section class="empty dashboard-empty"><h2>Пока нет целей</h2>
+    <p>Начните с поиска вопросов. При сохранении подборки можно создать первую цель.</p>
+    <a class="outline" href="#search">${icon('search')}Найти вопросы</a></section>`;
+
+  const cards = goals.map(goal => {
+    const stack = [goal.company, labels[goal.role], goal.language, labels[goal.grade]].filter(Boolean).map(escape);
+    const remaining = goal.taskCount - goal.passed;
+    return `<a class="dashboard-card goal-card" href="#goal/${goal.id}">
+      ${companyBadge(goal.company)}
+      <div class="card-copy"><h3>${escape(goal.title)}</h3>
+        ${stack.length ? `<p>${stack.join(' · ')}</p>` : ''}
+        ${goal.deadline ? `<div class="goal-date">${icon('calendar')}
+          <span class="deadline" data-date="${escape(goal.deadline)}" data-remaining="${remaining}">${deadlineInfo(goal.deadline, remaining)}</span></div>` : ''}
+      </div>
+      ${score(goal.passed, goal.taskCount)}
+      <span class="card-open">${goal.taskCount ? 'К заданиям' : 'Открыть цель'}${icon('arrow')}</span>
+    </a>`;
+  }).join('');
+  return header + `<h2 class="dashboard-title">Планы подготовки <span class="count">${goals.length}</span></h2>
+    <div class="goals-grid">${cards}</div>`;
 }
 
 export function historyView({ history, goals }, id, { escape, select }) {
   const goal = goals.find(row => row.id === id);
-  const items = id ? history.filter(row => row.goal_id === id) : history;
+  const items = goal ? history.filter(row => row.goal_id === id) : history;
   const options = [['', 'Все цели'], ...goals.map(row => [row.id, row.title])];
+  const passed = items.reduce((sum, item) => sum + item.passed, 0);
+  const total = items.reduce((sum, item) => sum + item.total, 0);
+  const summary = items.length ? `<div class="progress-totals">
+    <div><strong>${items.length}</strong>Интервью</div>
+    <div><strong>${passed} <small>из ${total}</small></strong>Зачтено</div>
+    <div><strong>${total ? Math.round(100 * passed / total) + '%' : '—'}</strong>Доля зачётов</div>
+  </div>` : '<p>Здесь появятся результаты собеседований и разборы ответов.</p>';
+  const rows = items.map(row => {
+    const when = date(row.finished);
+    const info = [when, row.company, row.language].filter(Boolean).map(escape).join(' · ');
+    return `<li class="dashboard-card attempt-row">
+      <a href="#interview/${row.id}">
+        <span class="tile neutral">${icon('report')}</span>
+        <div class="card-copy"><h3>${escape(row.title)}</h3><p>${info}</p></div>
+        ${score(row.passed, row.total)}
+        <span class="card-open">Разбор${icon('arrow')}</span>
+      </a>
+      <button type="button" class="delete-attempt" data-action="delete-attempt" data-id="${row.id}"
+        aria-label="Удалить попытку от ${escape(when)}" title="Удалить попытку">${icon('trash')}</button>
+    </li>`;
+  }).join('');
   return (goal ? '<a class="back" href="#goal/' + goal.id + '">← ' + escape(goal.title) + '</a>' : '') +
-    '<header class="section-bar page-heading"><div><h1>Прогресс</h1>' +
-    '<p>Пройденные собеседования и разбор ответов.</p></div>' +
-    '<div class="filters">' + select('historyGoal', 'Цель', options, id) + '</div></header>' +
-    '<p class="status" role="status"></p><div class="progress-totals"><div><strong>' + items.length + '</strong>Попыток</div><div><strong>' +
-    items.reduce((total, row) => total + row.passed, 0) + '</strong>Зачтённых ответов</div></div>' +
-    (items.length ? '<ul class="history-list">' + items.map(row =>
-      '<li class="attempt-row"><a href="#interview/' + row.id + '"><div><h3>' + escape(row.title) +
-      '</h3><p>' + [date(row.finished), row.company, row.language].filter(Boolean).map(escape).join(' · ') +
-      '</p></div><div class="score"><strong>' + row.passed + ' из ' + row.total + ' зачтено</strong>' +
-      '<progress max="' + row.total + '" value="' + row.passed + '"></progress></div><span aria-hidden="true">→</span></a><button type="button" class="outline small" data-action="delete-attempt" data-id="' + row.id +
-      '" aria-label="Удалить попытку от ' + escape(date(row.finished)) + '">Удалить</button></li>'
-    ).join('') + '</ul>' : '<div class="empty"><h2>Завершённых интервью пока нет</h2>' +
-    '<p>После собеседования здесь появятся результат и разбор каждого ответа.</p>' +
-    '<a class="primary" href="' + (goal ? '#goal/' + goal.id : '#goals') + '">Перейти к ' + (goal ? 'цели' : 'целям') + '</a></div>');
+    dashboardHeader('Прогресс', 'progress-chart', summary) +
+    `<div class="section-bar dashboard-title"><h2>История собеседований</h2>
+      <div class="goal-select">${icon('target')}${select('historyGoal', 'Цель', options, goal?.id)}</div>
+    </div><p class="status" role="status"></p>` +
+    (rows ? `<ul class="history-list">${rows}</ul>` :
+      `<div class="empty dashboard-empty"><h2>Завершённых интервью пока нет</h2>
+        <p>Откройте цель и пройдите первое пробное собеседование.</p>
+        <a class="primary" href="${goal ? '#goal/' + goal.id : '#goals'}">Перейти к ${goal ? 'цели' : 'целям'}${icon('arrow')}</a></div>`);
+}
+
+export function deleteDialog(id, goal, { escape }) {
+  const title = goal ? 'Удалить цель' : 'Удалить попытку';
+  const notice = goal
+    ? `Вместе с целью <strong>«${escape(goal.title)}»</strong> удалятся её задания, черновик и история собеседований. Другие цели сохранятся. Отменить удаление нельзя.`
+    : 'Разбор и ответы этой попытки будут удалены. Зачтённые задания в цели сохранятся.';
+  return `<form id="delete-form" data-id="${id}" data-kind="${goal ? 'goals' : 'interviews'}">
+    <h2 id="dialog-title">${title}?</h2>
+    <p>${notice}</p>
+    <p class="status" role="status"></p>
+    <div class="actions">
+      <button type="button" data-action="close" class="outline" autofocus>Отмена</button>
+      <button class="primary" type="submit">${title}</button>
+    </div></form>`;
 }
 
 function date(value) {

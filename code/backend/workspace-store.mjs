@@ -127,6 +127,14 @@ export function createWorkspaceStore(filename) {
       goal(user, id);
       run('UPDATE goals SET deadline = ? WHERE id = ? AND user_id = ?', deadline, id, user);
     },
+    removeGoal(user, id) {
+      return transaction(() => {
+        goal(user, id);
+        run('DELETE FROM interviews WHERE goal_id = ?', id);
+        run('DELETE FROM tasks WHERE goal_id = ?', id);
+        run('DELETE FROM goals WHERE id = ? AND user_id = ?', id, user);
+      });
+    },
     removeInterview(user, id) {
       const row = interview(user, id);
       if (!row.finished) throw invalid('Удалять можно завершённые попытки.', 409);

@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { gradeAnswer, searchCatalog } from '../backend/catalog.mjs';
 import { roleLanguages } from '../frontend/src/catalog-options.js';
-import { deadlineInfo } from '../frontend/src/workspace-views.js';
+import { deadlineInfo, goalsView, historyView } from '../frontend/src/workspace-views.js';
 import { exercises } from '../data/exercise-bank.mjs';
 import { createWorkspaceApi } from '../backend/workspace-api.mjs';
 
@@ -91,8 +91,10 @@ test('аккаунт, сохранение в несколько целей, т�
   await send('/session', 'DELETE');
   await send('/history', 'GET', undefined, 401);
   await send('/goals/' + first, 'GET', undefined, 401);
+  await send('/goals/' + first, 'DELETE', undefined, 401);
   await send('/register', 'POST', { email: 'other@example.test', password: 'a-different-passphrase' });
   await send('/goals/' + first, 'GET', undefined, 404);
+  await send('/goals/' + first, 'DELETE', undefined, 404);
   await send('/interviews/' + interview, 'GET', undefined, 404);
   assert.deepEqual((await send('/history')).history, []);
   await send('/interviews/' + emptyAttempt, 'DELETE', undefined, 404);
@@ -102,6 +104,15 @@ test('аккаунт, сохранение в несколько целей, т�
   await send('/interviews/' + emptyAttempt, 'GET', undefined, 404);
   assert.equal((await send('/goals/' + first)).history[0].passed, 1);
   assert.equal((await send('/goals/' + first)).tasks.find(task => task.id === 'P01').passed, true);
+  const unfinished = (await send('/goals/' + first + '/interviews', 'POST', {})).id;
+  await send('/goals/' + first, 'DELETE');
+  await send('/goals/' + first, 'GET', undefined, 404);
+  await send('/goals/' + first, 'DELETE', undefined, 404);
+  await send('/interviews/' + interview, 'GET', undefined, 404);
+  await send('/interviews/' + unfinished, 'GET', undefined, 404);
+  assert.deepEqual((await send('/history')).history, []);
+  assert.deepEqual((await send('/goals')).goals.map(goal => goal.id), [second]);
+  assert.equal((await send('/goals/' + second)).tasks.length, 2);
 });
 
 test('банк практики и все поддерживаемые роли, языки и грейды доступны для поиска', async () => {
@@ -159,4 +170,28 @@ test('при ошибке модели ответ не оценивается с
   assert.equal((await gradeAnswer(card, ' ', unavailable)).passed, false);
   assert.equal((await gradeAnswer(card, card.answer, unavailable)).passed, true);
   await assert.rejects(gradeAnswer(card, 'Другой ответ', unavailable), /не вернула оценку/);
+});
+
+test('планы подготовки и сводка результатов учитывают пустые цели и фильтр истории', () => {
+  const view = { labels: {}, escape: String, select: () => '' };
+  const goals = [
+    { id: 'a', title: 'Стажировка', passed: 1, taskCount: 2 },
+    { id: 'b', title: 'Новая позиция', passed: 0, taskCount: 0 }
+  ];
+  const cards = goalsView(goals, view);
+  assert.match(cards, /href="#goal\/a"/);
+  assert.match(cards, /50%/);
+  assert.match(cards, /Пока нет заданий/);
+  assert.doesNotMatch(cards, /delete-goal/);
+  assert.doesNotMatch(cards, /NaN|Infinity/);
+  const history = [
+    { id: '1', goal_id: 'a', title: 'Стажировка', passed: 1, total: 2, finished: 1 },
+    { id: '2', goal_id: 'b', title: 'Новая позиция', passed: 0, total: 3, finished: 2 }
+  ];
+  assert.match(historyView({ history, goals }, '', view), /<strong>20%<\/strong>/);
+  const filtered = historyView({ history, goals }, 'a', view);
+  assert.match(filtered, /<strong>50%<\/strong>/);
+  assert.match(filtered, /href="#interview\/1"/);
+  assert.doesNotMatch(filtered, /href="#interview\/2"/);
+  assert.match(historyView({ history: [], goals }, 'a', view), /Завершённых интервью пока нет/);
 });
