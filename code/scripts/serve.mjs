@@ -3,10 +3,12 @@ import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { searchQuestions } from '../backend/search.mjs';
+import { createWorkspaceApi } from '../backend/workspace-api.mjs';
 
 const root = fileURLToPath(new URL('../frontend/', import.meta.url));
 const port = Number(process.env.PORT || 5173);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf' };
+const handleWorkspace = createWorkspaceApi();
 
 function json(res, code, body) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -46,7 +48,8 @@ const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (pathname === '/api/search') return await handleSearch(req, res);
-    const page = { '/': '/index.html', '/search': '/search.html' }[pathname] ?? pathname;
+    if (pathname.startsWith('/api/workspace/')) return await handleWorkspace(req, res, pathname, json);
+    const page = { '/': '/search.html', '/search': '/search.html', '/legacy': '/index.html' }[pathname] ?? pathname;
     const filename = path.resolve(root, '.' + page);
     if (!filename.startsWith(root) || !types[path.extname(filename)] || !(await stat(filename)).isFile()) throw new Error('Not found');
     res.writeHead(200, { 'Content-Type': types[path.extname(filename)], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });

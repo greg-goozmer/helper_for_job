@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Interview Assistant — подготовка к собеседованиям",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "dev": "node ../scripts/serve.mjs",
     "start": "node ../scripts/serve.mjs",
-    "check": "node --check src/app.js && node --check src/model.js && node --check src/data.js && node --check src/search.js && node --check ../scripts/serve.mjs && node --check ../backend/bm25.mjs && node --check ../backend/search.mjs && node --check ../backend/llm.mjs && node --check ../benchmark/run.mjs",
+    "check": "node --check src/app.js && node --check src/model.js && node --check src/data.js && node --check src/search.js && node --check src/workspace-views.js && node --check ../scripts/serve.mjs && node --check ../backend/bm25.mjs && node --check ../backend/search.mjs && node --check ../backend/llm.mjs && node --check ../backend/catalog.mjs && node --check ../backend/workspace-api.mjs && node --check ../backend/workspace-store.mjs && node --check ../benchmark/run.mjs",
     "test": "node --test ../tests/*.test.mjs",
     "check:docs": "node ../scripts/check-docs.mjs"
   }

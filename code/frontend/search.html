@@ -4,45 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#3438f5">
-    <meta name="description" content="Подборка вопросов для собеседования Junior Backend по открытым материалам.">
-    <title>Поиск вопросов — Interview Assistant</title>
-    <link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="Подготовка к собеседованиям Backend и Frontend. Вопросы, цели и пробные интервью.">
+    <title>Interview Assistant — подготовка к интервью</title>
+    <link rel="icon" href="/public/interview-mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/src/search.css">
     <script type="module" src="/src/search.js"></script>
   </head>
   <body>
+    <a class="skip" href="#content">К содержимому</a>
     <header class="top">
-      <a class="brand" href="/search"><span class="brand-mark" aria-hidden="true">⌘</span>Interview <strong>Assistant</strong></a>
-      <span class="track">Junior Backend</span>
+      <a class="brand" href="#search">
+        <img src="/public/interview-mark.svg" alt="" width="43" height="43">
+        <span>Interview<strong> Assistant</strong></span>
+      </a>
+      <nav class="tabs" aria-label="Основное">
+        <a href="#search" id="search-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Поиск вопросов</a>
+        <a href="#goals" id="goals-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Мои цели</a>
+        <a href="#history" id="history-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1.5 7M12 7v5l3 2"/></svg>История</a>
+      </nav>
+      <div id="account"></div>
     </header>
-    <main>
-      <section class="search-panel" aria-labelledby="headline">
-        <div class="intro">
-          <h1 id="headline">Вопросы к вашему<br><em>собеседованию.</em></h1>
-          <p>Укажите компанию или тему. Подберём тренировочные вопросы и покажем, на каких материалах они основаны.</p>
-        </div>
-        <form id="search-form" role="search">
-          <label for="query">К чему вы готовитесь?</label>
-          <div class="search-row">
-            <input id="query" name="query" type="search" required minlength="2" maxlength="500" placeholder="Например, бэкенд-стажировка в Яндексе">
-            <button type="submit" class="primary">Найти вопросы</button>
-          </div>
-          <div class="examples" aria-label="Примеры запросов">
-            <button type="button" data-query="Бэкенд-стажировка в Яндексе">Яндекс</button>
-            <button type="button" data-query="Собеседование по backend в Т-Банке">Т-Банк</button>
-            <button type="button" data-query="Вопросы про LEFT JOIN и WHERE">SQL JOIN</button>
-          </div>
-        </form>
-      </section>
-      <p id="search-status" class="status" role="status"></p>
-      <section id="results" aria-labelledby="results-title" hidden>
-        <header class="result-header">
-          <h2 id="results-title">Подборка вопросов</h2>
-          <span id="result-scope" class="track"></span>
-        </header>
-        <p id="result-focus" class="result-focus" hidden></p>
-        <ul id="questions"></ul>
-      </section>
-    </main>
+    <main id="content" tabindex="-1"></main>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <section id="dialog-content"></section>
+    </dialog>
   </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "project": "helper_for_job",
   "checkpoint_date": "2026-12-17",
-  "stage": "checkpoint-2",
+  "stage": "interview-workspace",
   "documents": [
     {
       "path": "README.md",
@@ -105,6 +105,18 @@
     },
     {
       "path": "docs/Service/verification.md",
+      "status": "active"
+    },
+    {
+      "path": "docs/Product/06-workspace.md",
+      "status": "active"
+    },
+    {
+      "path": "docs/Service/demo.md",
+      "status": "active"
+    },
+    {
+      "path": "code/benchmark/results/catalog.md",
       "status": "active"
     }
   ]

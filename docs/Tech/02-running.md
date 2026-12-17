@@ -1,15 +1,15 @@
 # Запуск
 
-Экран КТ2 открывается по адресу [http://localhost:5173/search](http://localhost:5173/search). Настройка модели и повтор benchmark приведены в [корневом README](../../README.md).
+Тренажёр открывается по адресу [http://localhost:5173/search](http://localhost:5173/search). Настройка модели и повтор benchmark приведены в [корневом README](../../README.md).
 
 ## Требования
 
-Node.js 20+ и npm, современный браузер. Никаких API-ключей, Docker, базы данных и Python для КТ1 не нужно. Проверенная среда: Node.js 24.15.0 / npm 11.12.1.
+Node.js 22.13+ и npm, современный браузер. Никаких API-ключей, Docker, базы данных и Python для КТ1 не нужно. Проверенная среда: Node.js 24.15.0 / npm 11.12.1.
 
 ## PowerShell / терминал
 
 ```powershell
-git clone https://github.com/greg-goozmer/helper_for_job.git
+git clone --branch final/interview-workspace https://github.com/greg-goozmer/helper_for_job.git
 cd helper_for_job/code/frontend
 npm ci
 npm run dev
@@ -52,4 +52,3 @@ npm test
 «Мой прогресс» → «Очистить историю» → подтверждение удаляет результаты и оставляет профиль. Для полного сброса удалите ключ interview-assistant:v1 в данных сайта браузера.
 
 Если localStorage запрещён, сценарий работает в памяти с предупреждением о невозможности записи.
-
